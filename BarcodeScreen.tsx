@@ -1,11 +1,9 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, StyleSheet, Platform} from 'react-native';
 import Barcode from '@kichiyaki/react-native-barcode-generator';
 import { useUser } from './src/contexts/UserContext';
 import DeviceBrightness from '@adrianso/react-native-device-brightness';
-import { useState } from 'react';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
 
 const BarcodeScreen = () => {
     const userContext = useUser();

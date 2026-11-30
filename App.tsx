@@ -55,6 +55,7 @@ import { UserProvider,useUser } from './src/contexts/UserContext';
 import { MessageProvider } from "./src/contexts/MessageContext";
 import { NoticeProvider } from "./src/contexts/NoticeContext";
 import BarcodeScreen from './BarcodeScreen';
+import QRScreen from './QRScreen';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import messaging from '@react-native-firebase/messaging';
 import { authFetch, fetchUser } from './src/utils/api';
@@ -628,6 +629,12 @@ return (
                     component={BarcodeScreen}
                     options={{ title: t('tabMenu.barcode') }}
                   />
+
+                  <Stack.Screen
+                    name="QRScreen"
+                    component={QRScreen}
+                    options={{ title: t('tabMenu.qrcode') }}
+                  />
                   
 <Stack.Screen
   name="Profile"
@@ -839,6 +846,12 @@ return (
                     options={{ title: t('tabMenu.barcode') }}
                   />
                   
+                  <Stack.Screen
+                    name="QRScreen"
+                    component={QRScreen}
+                    options={{ title: t('tabMenu.qrcode') }}
+                  />
+
                   <Stack.Screen
                     name="Exercise"
                     component={ExerciseScreen}

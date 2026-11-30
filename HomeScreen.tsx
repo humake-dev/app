@@ -26,6 +26,7 @@ import { authFetch } from './src/utils/api';
 import i18n from './i18n/i18n';
 import { useMessageContext } from "./src/contexts/MessageContext";
 import Barcode from '@kichiyaki/react-native-barcode-generator';
+import QRCode from 'react-native-qrcode-svg';
 import { captureRef } from 'react-native-view-shot';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import {
@@ -45,17 +46,23 @@ const HomeScreen = ({navigation, route, isMenuOpen,  toggleMenu, attendanceTotal
 
 
 
-    const [routes] = useState([
-      { key: 'first', title: t('tabMenu.message') },
-      { key: 'second', title: t('tabMenu.menu') },
-      { key: 'third', title: t('tabMenu.barcode') },
-    ]);
     const [brightness, setBrightness] = useState();
     const windowWidth = Dimensions.get('window').width;
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const originalBrightnessRef = useRef(null);    
     const [branch, setBranch] = useState();
     const { user, appMode } = useUser();
+
+const [routes] = useState([
+  { key: 'first', title: t('tabMenu.message') },
+  { key: 'second', title: t('tabMenu.menu') },
+  {
+    key: 'third',
+    title: Number(user?.branch_id) === 17
+      ? t('tabMenu.qrcode')
+      : t('tabMenu.barcode'),
+  },
+]);
 
     const LAST_TAB_KEY = 'lastTab';
     
@@ -658,17 +665,23 @@ const downloadBarcode = async () => {
   }
 };
 
+
+
 return (
   <View style={styles.tabContent}>
+    {user &&  (
+  <TouchableOpacity
+    style={styles.fullScreenButton}
+    onPress={() =>
+      navigation.navigate(
+        Number(user.branch_id) === 17 ? 'QRScreen' : 'BarcodeScreen'
+      )
+    }
+  >
+    <Ionicons name="expand" size={24} color="#fff" />
+  </TouchableOpacity>
+    )}
 
-{user && (
-    <TouchableOpacity
-      style={styles.fullScreenButton}
-      onPress={() => navigation.navigate('BarcodeScreen')}
-    >
-      <Ionicons name="expand" size={24} color="#fff" />
-    </TouchableOpacity>
-)}
     <View
       style={{
         alignItems: 'center',
@@ -677,82 +690,79 @@ return (
         justifyContent: 'flex-start',
       }}
     >
-
-      {/* 로그인 상태 */}
       {user ? (
+        Number(user.branch_id) === 17 ? (
+          <QRCode
+            value={String(user.access_card.card_no)}
+            size={200}
+            color="#000000"
+            backgroundColor="#FFFFFF"
+          />
+        ) : (
+          <View
+            style={{
+              alignItems: 'center',
+              padding: 30,
+              backgroundColor: '#fff',
+              borderRadius: 10,
+              elevation: 5,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 3.84,
+              width: '90%',
+              maxWidth: 400,
+            }}
+          >
+            <View
+              ref={viewShotRef}
+              collapsable={false}
+              style={{
+                backgroundColor: '#fff',
+                padding: 20,
+                alignItems: 'center',
+              }}
+            >
+              <Barcode
+                value={user.access_card.card_no}
+                format="CODE128"
+                options={{
+                  width: 3,
+                  height: 150,
+                  margin: 20,
+                  displayValue: true,
+                  fontSize: 24,
+                  fontOptions: 'bold',
+                  font: 'Arial',
+                  textMargin: 10,
+                  textColor: '#000',
+                }}
+              />
+            </View>
 
-        <>
-            <>
-              <View
+            <TouchableOpacity
+              style={{
+                marginTop: 20,
+                padding: 10,
+                backgroundColor: '#007AFF',
+                borderRadius: 5,
+                paddingHorizontal: 20,
+              }}
+              onPress={downloadBarcode}
+            >
+              <Text
                 style={{
-                  alignItems: 'center',
-                  padding: 30,
-                  backgroundColor: '#fff',
-                  borderRadius: 10,
-                  elevation: 5,
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.25,
-                  shadowRadius: 3.84,
-                  width: '90%',
-                  maxWidth: 400,
+                  color: '#fff',
+                  fontSize: 16,
+                  fontWeight: 'bold',
                 }}
               >
-                <View
-                  ref={viewShotRef}
-                  collapsable={false}
-                  style={{
-                    backgroundColor: 'white',
-                    padding: 20,
-                  }}
-                >
-                  <Barcode
-                    value={user.access_card.card_no}
-                    format="CODE128"
-                    options={{
-                      width: 3,
-                      height: 150,
-                      margin: 20,
-                      displayValue: true,
-                      fontSize: 24,
-                      fontOptions: 'bold',
-                      font: 'Arial',
-                      textMargin: 10,
-                      textColor: '#000',
-                    }}
-                  />
-                </View>
-              </View>
-
-              {/* 바코드 다운로드 */}
-              <TouchableOpacity
-                style={{
-                  marginTop: 20,
-                  padding: 10,
-                  backgroundColor: '#007AFF',
-                  borderRadius: 5,
-                  paddingHorizontal: 20,
-                }}
-                onPress={downloadBarcode}
-              >
-                <Text
-                  style={{
-                    color: '#fff',
-                    fontSize: 16,
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {t('common.download_barcode')}
-                </Text>
-              </TouchableOpacity>
-            </>
-
-
-        </>
-
+                {t('common.download_barcode')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )
       ) : (
-
-        /* 로그인하지 않은 경우 */
         <TouchableOpacity
           style={{
             marginTop: 20,
@@ -761,11 +771,11 @@ return (
             borderRadius: 5,
             paddingHorizontal: 20,
           }}
-                          onPress={() => {
-                            setUser(null);
-                            setUseGuest(false);
-                            setHasCompletedStart(false);
-                          }}
+          onPress={() => {
+            setUser(null);
+            setUseGuest(false);
+            setHasCompletedStart(false);
+          }}
         >
           <AppText
             style={{
@@ -777,13 +787,12 @@ return (
             {t('menu.login')}
           </AppText>
         </TouchableOpacity>
-
       )}
-
     </View>
   </View>
 );
-  };
+
+  }
 
   const styles = StyleSheet.create({
     container: {

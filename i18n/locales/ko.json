@@ -36,7 +36,8 @@
     "tabMenu": {
       "message": "알림",
       "menu": "메뉴",
-      "barcode": "입장바코드"
+      "barcode": "입장 바코드",
+      "qrcode": "입장 QR코드"
     },
     "menu": {
       "my_trainer": "담당강사",
