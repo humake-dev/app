@@ -52,13 +52,14 @@ const HomeScreen = ({navigation, route, isMenuOpen,  toggleMenu, attendanceTotal
     const originalBrightnessRef = useRef(null);    
     const [branch, setBranch] = useState();
     const { user, appMode } = useUser();
+    const USE_QRCODE = [1, 17].includes(Number(user?.branch_id));
 
 const [routes] = useState([
   { key: 'first', title: t('tabMenu.message') },
   { key: 'second', title: t('tabMenu.menu') },
   {
     key: 'third',
-    title: Number(user?.branch_id) === 17
+    title: USE_QRCODE
       ? t('tabMenu.qrcode')
       : t('tabMenu.barcode'),
   },
@@ -674,7 +675,7 @@ return (
     style={styles.fullScreenButton}
     onPress={() =>
       navigation.navigate(
-        Number(user.branch_id) === 17 ? 'QRScreen' : 'BarcodeScreen'
+        USE_QRCODE ? 'QRScreen' : 'BarcodeScreen'
       )
     }
   >
@@ -691,7 +692,7 @@ return (
       }}
     >
       {user ? (
-        Number(user.branch_id) === 17 ? (
+        USE_QRCODE ? (
           <QRCode
             value={String(user.access_card.card_no)}
             size={200}
