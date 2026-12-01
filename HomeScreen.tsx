@@ -38,7 +38,7 @@ import {
   GestureDetector,
 } from 'react-native-gesture-handler';
 import AppText from './src/components/appText';
-import { ADMOB_BANNER_ID } from './Config';
+import { ADMOB_BANNER_ID, USE_QRCODE } from './Config';
 
 const HomeScreen = ({navigation, route, isMenuOpen,  toggleMenu, attendanceTotal, reservationTotal, enrollInfo}) => {
     const { t } = useTranslation();
@@ -52,14 +52,13 @@ const HomeScreen = ({navigation, route, isMenuOpen,  toggleMenu, attendanceTotal
     const originalBrightnessRef = useRef(null);    
     const [branch, setBranch] = useState();
     const { user, appMode } = useUser();
-    const USE_QRCODE = [1, 17].includes(Number(user?.branch_id));
 
 const [routes] = useState([
   { key: 'first', title: t('tabMenu.message') },
   { key: 'second', title: t('tabMenu.menu') },
   {
     key: 'third',
-    title: USE_QRCODE
+    title: USE_QRCODE.includes(Number(user?.branch_id))
       ? t('tabMenu.qrcode')
       : t('tabMenu.barcode'),
   },
@@ -675,7 +674,7 @@ return (
     style={styles.fullScreenButton}
     onPress={() =>
       navigation.navigate(
-        USE_QRCODE ? 'QRScreen' : 'BarcodeScreen'
+        USE_QRCODE.includes(Number(user?.branch_id)) ? 'QRScreen' : 'BarcodeScreen'
       )
     }
   >
@@ -692,7 +691,7 @@ return (
       }}
     >
       {user ? (
-        USE_QRCODE ? (
+        USE_QRCODE.includes(Number(user?.branch_id)) ? (
           <QRCode
             value={String(user.access_card.card_no)}
             size={200}

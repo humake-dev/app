@@ -17,3 +17,6 @@ export const ADMOB_BANNER_ID = ADMOB_TEST
 
 export const BASE_URL =
   `${API_PROTOCOL}://${API_HOST}:${API_PORT}`;
+
+
+export const USE_QRCODE = [1, 17];
