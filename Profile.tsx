@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
+  SafeAreaView,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -55,11 +56,6 @@ const ITEM_HEIGHT = 56;
 // Wheel Picker
 // ============================================================
 
-type WheelItem = {
-  value: string;
-  label: string;
-};
-
 
 function WheelPicker({
   data,
@@ -71,57 +67,29 @@ function WheelPicker({
   onChange: (value: string) => void;
 }) {
   const listRef = useRef<FlatList<WheelItem>>(null);
-  const [isReady, setIsReady] = useState(false);
+  const isUserScrolling = useRef(false);
 
-  const selectedIndex = Math.max(
-    0,
-    data.findIndex(item => item.value === value),
+  const foundIndex = data.findIndex(
+    item => item.value === value,
   );
 
-  // ----------------------------------------------------------
-  // 현재 선택값 위치로 이동
-  // ----------------------------------------------------------
-
-  const scrollToSelected = () => {
-    if (!listRef.current) {
-      return;
-    }
-
-    listRef.current.scrollToIndex({
-      index: selectedIndex,
-      animated: false,
-      viewPosition: 0.5,
-    });
-  };
-
-  // ----------------------------------------------------------
-  // FlatList가 실제로 렌더링된 후 선택값 복원
-  // ----------------------------------------------------------
-
-  useEffect(() => {
-    if (!isReady) {
-      return;
-    }
-
-    // 한 프레임 기다린 후 이동
-    requestAnimationFrame(() => {
-      scrollToSelected();
-    });
-  }, [selectedIndex, isReady]);
-
-  // ----------------------------------------------------------
-  // 스크롤 종료
-  // ----------------------------------------------------------
+  const selectedIndex = foundIndex >= 0
+    ? foundIndex
+    : 0;
 
   const handleScrollEnd = (
     event: NativeSyntheticEvent<NativeScrollEvent>,
   ) => {
-    const offset =
-      event.nativeEvent.contentOffset.y;
+    // 초기 위치 복원이나 프로그램 스크롤은 무시
+    if (!isUserScrolling.current) {
+      return;
+    }
 
-    const index = Math.round(
-      offset / ITEM_HEIGHT,
-    );
+    isUserScrolling.current = false;
+
+    const offset = event.nativeEvent.contentOffset.y;
+
+    const index = Math.round(offset / ITEM_HEIGHT);
 
     const safeIndex = Math.max(
       0,
@@ -130,22 +98,13 @@ function WheelPicker({
 
     const item = data[safeIndex];
 
-    if (item) {
+    if (item && item.value !== value) {
       onChange(item.value);
     }
   };
 
-  // ----------------------------------------------------------
-  // 렌더링
-  // ----------------------------------------------------------
-
   return (
-    <View
-      style={styles.wheelContainer}
-      onLayout={() => {
-        setIsReady(true);
-      }}
-    >
+    <View style={styles.wheelContainer}>
       <View style={styles.wheelHighlight} />
 
       <FlatList
@@ -153,23 +112,19 @@ function WheelPicker({
         data={data}
         keyExtractor={item => item.value}
 
-        showsVerticalScrollIndicator={false}
+        // 처음부터 현재 선택값 위치에서 렌더링
+        initialScrollIndex={selectedIndex}
 
+        showsVerticalScrollIndicator={false}
         snapToInterval={ITEM_HEIGHT}
         decelerationRate="fast"
         bounces={false}
 
-        onMomentumScrollEnd={
-          handleScrollEnd
-        }
-
-        onScrollToIndexFailed={() => {
-          // 아직 렌더링이 끝나지 않은 경우
-          // 잠시 후 다시 시도
-          setTimeout(() => {
-            scrollToSelected();
-          }, 100);
+        onScrollBeginDrag={() => {
+          isUserScrolling.current = true;
         }}
+
+        onMomentumScrollEnd={handleScrollEnd}
 
         getItemLayout={(_, index) => ({
           length: ITEM_HEIGHT,
@@ -182,8 +137,7 @@ function WheelPicker({
         }}
 
         renderItem={({item, index}) => {
-          const selected =
-            item.value === value;
+          const selected = item.value === value;
 
           return (
             <View
@@ -202,8 +156,7 @@ function WheelPicker({
               <Text
                 style={[
                   styles.wheelText,
-                  selected &&
-                    styles.wheelTextSelected,
+                  selected && styles.wheelTextSelected,
                 ]}
               >
                 {item.label}
@@ -215,6 +168,7 @@ function WheelPicker({
     </View>
   );
 }
+
 
 // ============================================================
 // Age Step
@@ -515,7 +469,7 @@ function HeightStep({
 
       <WheelPicker
         data={data}
-        value={String(height)}
+       value={String(height ?? average ?? 166)}
         onChange={value =>
           onChange(Number(value))
         }
@@ -713,39 +667,36 @@ const {
     setAgeGroup(value);
 
     // 나이대가 바뀌면 평균값도 다시 계산
-    if (
-      gender &&
-      gender !== 'unknown'
-    ) {
-
-      getBodyReference(
-        value,
-        gender,
-      ).then(reference => {
-
-        if (!reference) {
-          return;
-        }
-
-        setAverageHeight(
-          reference.height,
-        );
-
-        setAverageWeight(
-          reference.weight,
-        );
-
-        setHeight(
-          reference.height,
-        );
-
-        setWeight(
-          reference.weight,
-        );
-
-      });
-
+if (gender === 'unknown') {
+  Promise.all([
+    getBodyReference(value, 'male'),
+    getBodyReference(value, 'female'),
+  ]).then(([male, female]) => {
+    if (!male || !female) {
+      return;
     }
+
+    const avgHeight = Math.round(
+      (male.height + female.height) / 2,
+    );
+
+    setAverageHeight(avgHeight);
+    setHeight(avgHeight);
+  });
+
+} else if (gender) {
+  getBodyReference(value, gender).then(reference => {
+    if (!reference) {
+      return;
+    }
+
+    setAverageHeight(reference.height);
+    setAverageWeight(reference.weight);
+
+    setHeight(reference.height);
+    setWeight(reference.weight);
+  });
+}
   };
 
   const handleAgeSkip = () => {
@@ -764,40 +715,45 @@ const handleGenderSelect = (
 ) => {
   setGender(value);
 
-  if (value === 'unknown') {
-    setAverageHeight(null);
-    setAverageWeight(null);
+if (value === 'unknown') {
+  setAverageWeight(null);
+  setWeight(null);
 
-    setHeight(null);
-    setWeight(null);
-  } else {
-    getBodyReference(
-      ageGroup,
-      value,
-    ).then(reference => {
-      if (!reference) {
-        return;
-      }
+  // 남녀 평균 신장 계산
+  Promise.all([
+    getBodyReference(ageGroup, 'male'),
+    getBodyReference(ageGroup, 'female'),
+  ]).then(([male, female]) => {
+    if (!male || !female) {
+      return;
+    }
 
-      setAverageHeight(
-        reference.height,
-      );
+    const avgHeight = Math.round(
+      (male.height + female.height) / 2,
+    );
 
-      setAverageWeight(
-        reference.weight,
-      );
+    setAverageHeight(avgHeight);
+    setHeight(avgHeight);
+  });
 
-      // 아직 키를 선택하지 않았을 때만 평균값 적용
-      if (height === null) {
-        setHeight(reference.height);
-      }
+} else {
+  getBodyReference(ageGroup, value).then(reference => {
+    if (!reference) {
+      return;
+    }
 
-      // 아직 몸무게를 선택하지 않았을 때만 평균값 적용
-      if (weight === null) {
-        setWeight(reference.weight);
-      }
-    });
-  }
+    setAverageHeight(reference.height);
+    setAverageWeight(reference.weight);
+
+    if (height === null) {
+      setHeight(reference.height);
+    }
+
+    if (weight === null) {
+      setWeight(reference.weight);
+    }
+  });
+}
 };
 
 
@@ -896,7 +852,7 @@ const saveProfile = async () => {
   // ----------------------------------------------------------
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
 
       {/* Progress */}
 
@@ -1008,7 +964,7 @@ const saveProfile = async () => {
   </Pressable>
 
 </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
