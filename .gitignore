@@ -79,3 +79,4 @@ yarn-error.log
 
 android/*.keystore
 android/*.jks
+.env

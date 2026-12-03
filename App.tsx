@@ -50,7 +50,7 @@ import ExerciseScreen from './ExerciseScreen';
 import UserScreen from './UserScreen';
 import i18n from './i18n/i18n';
 import { useTranslation } from 'react-i18next'; 
-import {Icon} from 'react-native-elements';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { UserProvider,useUser } from './src/contexts/UserContext';
 import { MessageProvider } from "./src/contexts/MessageContext";
 import { NoticeProvider } from "./src/contexts/NoticeContext";
@@ -983,14 +983,7 @@ return (
                           onPress={handleLogout}
                         >
                           <View style={styles.logoutContent}>
-
-                            <Icon
-                              name="sign-out-alt"
-                              type="font-awesome-5"
-                              color="#fff"
-                              size={16}
-                              style={styles.logoutIcon}
-                            />
+                            <MaterialCommunityIcons name="logout" size={16} color="#ffffff" />
 
                             <Text style={styles.logoutText}>
                               {t('common.logout')}
@@ -1013,13 +1006,7 @@ return (
                         >
                           <View style={styles.logoutContent}>
 
-                            <Icon
-                              name="sign-out-alt"
-                              type="font-awesome-5"
-                              color="#fff"
-                              size={16}
-                              style={styles.logInIcon}
-                            />
+                            <MaterialCommunityIcons name="logout" size={16} color="#ffffff" />
 
                             <Text style={styles.logoutText}>
                               {t('menu.login')}
