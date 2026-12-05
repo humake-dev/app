@@ -1,186 +1,221 @@
+
 {
-    "common": {
-      "back": "Back",
-      "home": "Back to Home",
-      "delete": "Delete",          
-      "submit": "Submit",
-      "ok": "OK",
-      "backToList" : "Back to List",    
-      "month" : "Month",
-      "download_barcode" : "Download Barcode",
-      "none" : "None",
-      "times" : "times",
-      "user_card" : "User Card",
-      "go_to_home" : "Go to Home",
-      "logout": "logout",
-      "loading": "Loading...",
-      "product": "product",
-      "period": "period",
-      "number": "number",
-      "count": "count",
-      "trainer": {
-        "no_items": "Trainer not found",
-        "noData": "No trainer data available",
-        "noTrainer": "Trainer Not Found",
-        "loadError": "Failed to load trainer details"
-      },
-      "no_enroll": "No Enrolls",
-      "no_rent": "No Lockers",
-      "insert" : "insert",
-      "barcode_saved" : "Saved!",
-      "error_barcode_saved" : "Error saving barcode",
-      "select" : "Select",
-      "deleteConfirmTitle": "d",
-      "deleteConfirmMessage": "deleteConfirmMessage",
-      "cancel": "cancel",
-      "confirm": "confirm",
-      "error": "Error",
-      "tryAgain": "try again"
+  "common": {
+    "back": "Back",
+    "home": "Back to Home",
+    "delete": "Delete",
+    "submit": "Submit",
+    "ok": "OK",
+    "backToList": "Back to List",
+    "month": "Month",
+    "download_barcode": "Download Barcode",
+    "none": "None",
+    "times": "times",
+    "user_card": "User Card",
+    "go_to_home": "Go to Home",
+    "logout": "Logout",
+    "loading": "Loading...",
+    "product": "Product",
+    "period": "Period",
+    "number": "Number",
+    "count": "Count",
+    "trainer": "Trainer",
+    "no_enroll": "No enrollments",
+    "no_rent": "No lockers",
+    "insert": "Insert",
+    "edit": "Edit",
+    "barcode_saved": "Saved successfully",
+    "error_barcode_saved": "Error saving barcode",
+    "select": "Select",
+    "deleteConfirmTitle": "Confirm Deletion",
+    "deleteConfirmMessage": "Are you sure you want to delete this?",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "error": "Error",
+    "tryAgain": "Please try again"
+  },
+  "trainer": {
+    "no_items": "Trainer not found",
+    "noData": "No trainer data available",
+    "noTrainer": "Trainer not found",
+    "loadError": "Failed to load trainer details"
+  },
+  "tabMenu": {
+    "message": "Message",
+    "menu": "Menu",
+    "barcode": "Entrance Barcode",
+    "qrcode": "Entrance QR Code"
+  },
+  "menu": {
+    "my_trainer": "My Trainer",
+    "trainer": "Trainer",
+    "attendance": "Attendance",
+    "exercise": "Exercise",
+    "counsel": "Counseling",
+    "stop": "Membership Freeze",
+    "pt": "PT",
+    "user_weight": "Weight",
+    "user_height": "Height",
+    "login": "Login",
+    "notice": "Notice",
+    "message": "Message",
+    "enroll": "Enrollment",
+    "locker": "Locker",
+    "user": "My Information"
+  },
+  "login": {
+    "username": "Username",
+    "password": "Password (Phone Number)",
+    "id_not_valid": "The ID must be in the format branch number#user number",
+    "password_not_valid": "Please enter numbers only for your password",
+    "not_exists": "The user does not exist or the password is incorrect",
+    "fail": "Login failed"
+  },
+  "counsel": {
+    "form": "Please enter your consultation details",
+    "add": "Add Consultation",
+    "selectCourse": "Inquiry Type",
+    "title": "Title",
+    "titlePlaceholder": "Please enter a title",
+    "selectDate": "Select Date",
+    "selectOption": "Select Option",
+    "content": "Content",
+    "contentPlaceholder": "Please enter your consultation details",
+    "no_items": "No consultations",
+    "noData": "No consultation data available",
+    "noConsultation": "No consultation ID provided",
+    "waiting": "Pending",
+    "response": "Response",
+    "contentValidate": "Please enter at least 2 characters",
+    "default": "General",
+    "pt": "PT",
+    "application_period": "Application Period",
+    "application_reason": "Application Reason",
+    "loading": "Loading consultations..."
+  },
+  "notice": {
+    "no_items": "No notices"
+  },
+  "stop": {
+    "form": "Membership Freeze Application",
+    "stopPeriod": "Freeze Period",
+    "add": "Add Freeze",
+    "selectDate": "Select Date",
+    "content": "Reason for Freeze",
+    "contentPlaceholder": "Please briefly describe the reason for the freeze",
+    "no_items": "No freeze applications",
+    "endDateValidate": "The end date cannot be earlier than the start date.",
+    "guideTitle": "Membership Freeze Policy",
+    "guide": {
+      "lessThan3Months": "Membership under 3 months: 0 freeze days",
+      "threeMonths": "3-month membership: Up to 15 freeze days",
+      "sixMonths": "6-month membership: Up to 30 freeze days",
+      "twelveMonths": "12-month membership: Up to 60 freeze days",
+      "etc": "*For other membership types, please contact your branch directly."
     },
-    "tabMenu": {
-      "message": "Message",
-      "menu": "Menu",
-      "barcode": "Entrance Barcode"
-    },
-    "menu": {
-      "my_trainer": "My Trainer",
-      "trainer": "Trainer",
-      "attendance": "Attendance",
-      "exercise": "Exercise",
-      "counsel": "Counsel",    
-      "stop": "Stop",
-      "pt": "PT",
-      "user_weight": "Weight",
-      "user_height": "Height",
-      "login" : "Login",
-      "notice" : "Notice",
-      "message" : "Message",
-      "enroll" : "Enroll",
-      "locker" : {
-        "title": "Locker"
-    },
-    "user" : "User Info"  
-    }
-      "username": "Username",
-      "password": "Password",
-      "id_not_valid": "The ID is in the format branch number#user number",
-      "password_not_valid": "Please enter only numbers for your password",
-      "not_exists": "The user does not exist or the password is incorrect",
-      "fail": "Login connect fail"
-    },
-    "counsel":   {
-        "add": "Counsel Add",
-        "selectCourse": "Select Course",
-        "title" : "title",
-        "titlePlaceholder" : "Please, Insert Title",
-        "selectDate": "Select Date",
-        "selectOption": "Select Option",
-        "content": "Content",
-        "contentPlaceholder": "Please, Insert Content",
-        "no_items": "No Counsel",
-        "noData": "No counsel data available",
-        "noConsultation": "No consultation ID provided",
-        "waiting" : "waiting",        
-        "response" : "reseponse",
-        "contentValidate" : "Please enter at least 2 characters",        
-        "default": "default",
-        "pt": "pt",
-        "application_period": "Application Period",
-        "application_reason": "Application Reason",
-        "loading": "Loading Counsels..."
-    },
-      "notice": {
-        "no_items": "No Notice"
-      },
-      "stop": {
-        "form": "Stop Form",
-        "stopPeriod": "Stop Period",
-        "add": "Stop Add",
-        "selectDate": "Select Date",
-        "content": "Stop Content",
-        "contentPlaceholder": "Stop Content",
-        "no_items": "No Stop",
-        "endDateValidate": "The end date cannot be earlier than the start date.",
-        "guideTitle": "Membership Freeze Policy",
-        "guide": {
-        "lessThan3Months": "Less than 3-month membership: 0 days of suspension",
-        "threeMonths": "3-month membership: Up to 15 days of suspension",
-        "sixMonths": "6-month membership: Up to 30 days of suspension",
-        "twelveMonths": "12-month membership: Up to 60 days of suspension",
-        "etc": "*For all other membership types, please contact your branch directly for suspension eligibility."
-        },
-            "status": {
+    "status": {
       "approved": "Approved",
       "pending": "Pending Approval"
-    }       
-      },
-      "attendance": {
-        "title": "Attendance",
-        "PTcount": "PT Schedules",
-        "count": "Attendance"
-      },
-      "message" : {
-        "no_items": "No Message"
-      },
-      "user" : {
-        "enroll_info_failed": "enroll not exist"
-      },          
-    "user_weight": {
-        "weight": "Weight",
-        "bmi": "BMI",
-        "period_day": "Daily",
-        "period_week": "Weekly",
-        "period_month": "Monthly",
-        "record_count": "{{count}} kg",
-        "date_week": "Week {{week}}, {{year}}",
-        "date_month": "{{month}}/{{year}}",
-        "recent_measurement": "Latest measurement: {{date}}",
-        "average_period": "Period average: {{weight}} {{unit}}",
-        "unit_kg": "kg",
-        "bmi_status": {
-          "normal": "Normal",
-          "underweight": "Underweight",
-          "overweight": "Overweight",
-          "obese": "Obese"
-        }
-      },
-    "user_height": {
-      "height_unit": "cm",
-      "empty": "Not entered"
-    },
-    "height": {
-      "label": "Height:",
-      "empty": "Not entered"
-    },
-    "user": {
-      "trainer_label": "Trainer:",
-      "no_trainer": "N/A",
-      "remain_count": "{{count}} remaining"
-    },
-      "calendar": {
-        "monthNames": [
-          "January", "February", "March", "April", "May", "June",
-          "July", "August", "September", "October", "November", "December"
-        ],
-        "monthNamesShort": [
-          "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-        ],
-        "dayNames": [
-          "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
-        ],
-        "dayNamesShort": [
-          "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
-        ],
-        "today": "Today",
-        "monthFormat": "MMMM yyyy"
-      },
-    "pt": { 
-    "schedules" : "PT Schedules",
-    "statusConfirmed" : "예약",
-            "statusPending" :   "완료확인중",         
-            "statusCompleted" : "완료" },          
-    "deadline": {
-      "remaining": "<1>{{days}}</1> days left until {{date}}"
-    }      
+    }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "PTcount": "PT Sessions",
+    "count": "Attendance"
+  },
+  "message": {
+    "no_items": "No messages"
+  },
+  "user": {
+    "enroll_info_failed": "No current enrollment",
+    "trainer_label": "Trainer:",
+    "no_trainer": "N/A",
+    "remain_count": "{{count}} remaining"
+  },
+  "user_weight": {
+    "weight": "Weight",
+    "bmi": "BMI",
+    "period_day": "Daily",
+    "period_week": "Weekly",
+    "period_month": "Monthly",
+    "record_count": "{{count}} kg",
+    "date_week": "Week {{week}}, {{year}}",
+    "date_month": "{{month}}/{{year}}",
+    "recent_measurement": "Latest measurement: {{date}}",
+    "average_period": "Period average: {{weight}} {{unit}}",
+    "unit_kg": "kg",
+    "bmi_status": {
+      "normal": "Normal",
+      "underweight": "Underweight",
+      "overweight": "Overweight",
+      "obese": "Obese"
+    }
+  },
+  "user_height": {
+    "height_unit": "cm",
+    "empty": "Not entered"
+  },
+  "height": {
+    "label": "Height:",
+    "empty": "Not entered"
+  },
+  "calendar": {
+    "monthNames": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthNamesShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "dayNames": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "dayNamesShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "today": "Today",
+    "monthFormat": "MMMM yyyy"
+  },
+  "pt": {
+    "schedules": "PT Schedules",
+    "statusConfirmed": "Reserved",
+    "statusPending": "Awaiting Completion Confirmation",
+    "statusCompleted": "Completed"
+  },
+  "deadline": {
+    "remaining": "Until the end date ({{date}}), <1>{{days}}</1> days remaining"
   }
+}

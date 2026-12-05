@@ -395,8 +395,8 @@ const styles = StyleSheet.create({
   },
 userName: {
   fontSize: 18,
-  fontWeight: 'bold',
   color: '#333',
+  fontWeight: '600',
   marginBottom: 12,
 },
 
@@ -435,11 +435,6 @@ userNumberRow: {
 flexDirection: 'row',
 alignItems: 'center',
 margin: 10,
-},
-
-userName: {
-fontSize: 18,
-fontWeight: '600',
 },
       memberImageContainer: {
         width: 60,
