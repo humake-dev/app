@@ -256,7 +256,7 @@ const UserWeightScreen = ({ navigation }) => {
             <Text>{formatLocalizedDate(item.group_date, selectedType)}</Text>
 
             <Text style={styles.noticeTitle}>
-              {t(`user_weight.record_count`, { count: item.avg_weight })} {t('user_weight.unit_kg')}
+              {t(`user_weight.record_count`, { count: item.avg_weight })}
             </Text>
           </View>
         </View>
@@ -459,8 +459,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
-  infoContainer: {
-
   infoItem: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -473,8 +471,6 @@ const styles = StyleSheet.create({
     height: 70,
     margin: 5,
   },
-
-  noMessagesText: {
 
   messageItem: {
     flexDirection: 'row',

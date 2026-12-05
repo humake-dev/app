@@ -19,11 +19,11 @@
       "number": "number",
       "count": "count",
       "trainer": {
-      "no_items": "Trainer not found",
-      "noData": "No trainer data available",
-      "noTrainer": "Trainer Not Found",
-      "loadError": "Failed to load trainer details"
-    },
+        "no_items": "Trainer not found",
+        "noData": "No trainer data available",
+        "noTrainer": "Trainer Not Found",
+        "loadError": "Failed to load trainer details"
+      },
       "no_enroll": "No Enrolls",
       "no_rent": "No Lockers",
       "insert" : "insert",
@@ -56,10 +56,11 @@
       "notice" : "Notice",
       "message" : "Message",
       "enroll" : "Enroll",
-      "locker" : "Locker",
-      "user" : "User Info"  
+      "locker" : {
+        "title": "Locker"
     },
-    "login": {
+    "user" : "User Info"  
+    }
       "username": "Username",
       "password": "Password",
       "id_not_valid": "The ID is in the format branch number#user number",
@@ -124,29 +125,38 @@
       "user" : {
         "enroll_info_failed": "enroll not exist"
       },          
-      "user_weight": {
+    "user_weight": {
         "weight": "Weight",
         "bmi": "BMI",
         "period_day": "Daily",
         "period_week": "Weekly",
         "period_month": "Monthly",
-    "date_week": "Week {{week}}, {{year}}",
-    "date_month": "{{month}}/{{year}}",
-    "recent_measurement": "Latest measurement: {{date}}",
-    "average_period": "Period average: {{weight}} {{unit}}",
-    "unit_kg": "kg",
-    "bmi_status": {
-      "normal": "Normal",
-      "underweight": "Underweight",
-      "overweight": "Overweight",
-      "obese": "Obese"
-    }
+        "record_count": "{{count}} kg",
+        "date_week": "Week {{week}}, {{year}}",
+        "date_month": "{{month}}/{{year}}",
+        "recent_measurement": "Latest measurement: {{date}}",
+        "average_period": "Period average: {{weight}} {{unit}}",
+        "unit_kg": "kg",
+        "bmi_status": {
+          "normal": "Normal",
+          "underweight": "Underweight",
+          "overweight": "Overweight",
+          "obese": "Obese"
+        }
       },
-      "user_height": {
-        "required" : "Enter height required",
-        "required_description" : "Please click the button below and enter the information on the input screen",
-        "go_to_form" : "Enter your height"
-      },
+    "user_height": {
+      "height_unit": "cm",
+      "empty": "Not entered"
+    },
+    "height": {
+      "label": "Height:",
+      "empty": "Not entered"
+    },
+    "user": {
+      "trainer_label": "Trainer:",
+      "no_trainer": "N/A",
+      "remain_count": "{{count}} remaining"
+    },
       "calendar": {
         "monthNames": [
           "January", "February", "March", "April", "May", "June",

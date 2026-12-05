@@ -80,7 +80,7 @@ const renderEnrollItem = ({ item }) => {
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
         {isQuantityType
           ? `${t('user.remain_count', { count: remainCount })}`
-          : `${formatDate(item.start_date)} ~ ${formatDate(item.end_date)}`}
+          : `${t('enroll.start_date', { date: formatDate(item.start_date) })} ~ ${t('enroll.end_date', { date: formatDate(item.end_date) })}`}
       </Text>
 
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
@@ -143,10 +143,10 @@ const renderEnrollItem = ({ item }) => {
   const renderRentItem = ({ item }) => {
       return (
             <View style={styles.itemBox}>
-          <Text style={styles.itemText}>{item.product_title}</Text>
-          <Text style={styles.itemText}>
-            {formatDate(item.start_date)} ~ {formatDate(item.end_date)}
-          </Text>
+        <Text style={styles.itemText}>{item.product_title}</Text>
+        <Text style={styles.itemText}>
+          {t('enroll.start_date', { date: formatDate(item.start_date) })} ~ {t('enroll.end_date', { date: formatDate(item.end_date) })}
+        </Text>
             <Text style={styles.itemText}>{t('user.rent_number', { number: item.no })}</Text>
         </View>
       );
@@ -185,12 +185,7 @@ const renderEnrollItem = ({ item }) => {
         <ScrollView style={styles.scrollView}>
           <View style={styles.content}>
 
-
-
-
 <View style={styles.contentContainer}>
-
-
 <View style={styles.userNumberRow}>
 <View style={styles.memberImageContainer}>
 <TouchableOpacity activeOpacity={0.8}>
@@ -220,16 +215,16 @@ resizeMode="cover"
 </View>
 
 <View style={styles.trainerRow}>
-<Text>
-담당강사 : {user?.trainer?.name ?? '없음'}
-</Text>
+    <Text>
+      {t('user.trainer_label')} {user?.trainer?.name ?? t('user.no_trainer')}
+    </Text>
 </View>
 
   <View style={styles.heightRow}>
     <Text style={styles.userHeight}>
-      키: {user?.user_height?.height
-        ? `${user.user_height.height} cm`
-        : '미입력'}
+      {t('height.label')} {user?.user_height?.height
+        ? `${user.user_height.height} ${t('height_unit')}`
+        : t('height.empty')}
     </Text>
 
     <TouchableOpacity

@@ -119,7 +119,8 @@
       "no_items": "메시지가 없습니다"
     },
     "user" : {
-      "enroll_info_failed": "현재 수강이 없습니다."
+      "enroll_info_failed": "현재 수강이 없습니다.",
+      "remain_count": "{{count}}회 남음"
     },    
     "user_weight": {
       "weight": "몸무게",
@@ -127,6 +128,7 @@
       "period_day": "일간",
       "period_week": "주간",
       "period_month": "월간",
+      "record_count": "{{count}} kg",
       "date_week": "{{year}}년 {{week}}주",
       "date_month": "{{year}}년 {{month}}월",
       "recent_measurement": "최근 측정: {{date}}",
@@ -140,10 +142,12 @@
       }
     },
     "user_height": {
-      "height": "키(신장)",
-      "required" : "키(신장) 입력이 필요합니다.",
-      "required_description" : "아래버튼을 눌러서 입력화면에서 입력해주세요",
-      "go_to_form" : "키(신장) 입력"
+      "height_unit": "cm",
+      "empty": "입력 안됨"
+    },
+    "height": {
+      "label": "키:",
+      "empty": "입력 안됨"
     },
     "calendar": {
         "monthNames": ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
