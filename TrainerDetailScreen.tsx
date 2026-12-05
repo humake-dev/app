@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -13,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
 import { authFetch } from './src/utils/api';
+import TrainerImage from './src/components/TrainerImage';
 
 const TrainerDetailScreen = () => {
   const { t } = useTranslation();
@@ -85,27 +85,12 @@ const TrainerDetailScreen = () => {
         <View style={styles.content}>
           <View style={styles.contentContainer}>
             <View style={styles.header}>
-              <View style={styles.profileContainer}>
-                {trainer.picture && trainer.picture.picture_url ? (
-                  <Lightbox 
-                    activeProps={{
-                      style: styles.fullScreenImage
-                    }}
-                  >
-                    <Image
-                      source={{uri: `https://humake.blob.core.windows.net/humake/employee/${trainer.branch_id}/${trainer.picture.picture_url}`}}
-                      style={styles.profileImage}
-                      resizeMode="cover"
-                    />
-                  </Lightbox>
-                ) : (
-                  <Image
-                    source={require('./assets/photo_none.gif')}
-                    style={styles.profileImage}
-                    resizeMode="cover"
-                  />
-                )}
-              </View>
+              <TrainerImage 
+                item={{ branch_id: trainer.branch_id, picture_url: trainer.picture_url }} 
+                containerStyle={styles.profileContainer}
+                imageStyle={styles.profileImage}
+                showLightbox={true}
+              />
               <Text style={styles.name}>{trainer.name}</Text>
             </View>
           </View>

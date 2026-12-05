@@ -248,22 +248,20 @@ const UserWeightScreen = ({ navigation }) => {
 
   const bmiStatus = getBMIStatus(userBMI);
 
-  // 체중 기록 목록
-  const renderUserWeightItem = ({ item }) => {
-    return (
-      <View style={styles.messageItem}>
-        <View style={styles.messageInfo}>
-          <Text>
-            {formatLocalizedDate(item.group_date, selectedType)}
-          </Text>
+    // 체중 기록 목록
+    const renderUserWeightItem = ({ item }) => {
+      return (
+        <View style={styles.messageItem}>
+          <View style={styles.messageInfo}>
+            <Text>{formatLocalizedDate(item.group_date, selectedType)}</Text>
 
-          <Text style={styles.noticeTitle}>
-            {item.avg_weight} {t('user_weight.unit_kg')}
-          </Text>
+            <Text style={styles.noticeTitle}>
+              {t(`user_weight.record_count`, { count: item.avg_weight })} {t('user_weight.unit_kg')}
+            </Text>
+          </View>
         </View>
-      </View>
-    );
-  };
+      );
+    };
 
   return (
     <View style={styles.container}>
@@ -462,16 +460,6 @@ const styles = StyleSheet.create({
   },
 
   infoContainer: {
-    margin: 10,
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 8,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-  },
 
   infoItem: {
     alignItems: 'center',
@@ -487,9 +475,6 @@ const styles = StyleSheet.create({
   },
 
   noMessagesText: {
-    fontSize: 16,
-    color: '#666',
-  },
 
   messageItem: {
     flexDirection: 'row',

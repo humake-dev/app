@@ -79,12 +79,12 @@ const renderEnrollItem = ({ item }) => {
 
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
         {isQuantityType
-          ? `${remainCount}회 남음`
+          ? `${t('user.remain_count', { count: remainCount })}`
           : `${formatDate(item.start_date)} ~ ${formatDate(item.end_date)}`}
       </Text>
 
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
-        {item.trainer_name || "-"}
+        {item.trainer_name || t('common.none')}
       </Text>
     </View>
   );
@@ -147,7 +147,7 @@ const renderEnrollItem = ({ item }) => {
           <Text style={styles.itemText}>
             {formatDate(item.start_date)} ~ {formatDate(item.end_date)}
           </Text>
-           <Text style={styles.itemText}>{item.no}</Text>
+            <Text style={styles.itemText}>{t('user.rent_number', { number: item.no })}</Text>
         </View>
       );
   }

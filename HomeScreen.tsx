@@ -244,9 +244,9 @@ const mainImageGesture = Gesture.Pan()
     <View style={styles.container}>
       <View style={styles.imageContainer}>
 <GestureDetector gesture={mainImageGesture}>
-            {branch?.picture?.picture_url ? (
+            {branch?.picture_url ? (
               <Image
-                source={{uri: `https://humake.blob.core.windows.net/humake/branch/${branch.id}/${branch.picture.picture_url}`}}
+                source={{uri: `https://humake.blob.core.windows.net/humake/branch/${branch.id}/${branch.picture_url}`}}
                 style={styles.mainImage}
                 resizeMode="cover"
               />

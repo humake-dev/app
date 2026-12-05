@@ -54,6 +54,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { UserProvider,useUser } from './src/contexts/UserContext';
 import { MessageProvider } from "./src/contexts/MessageContext";
 import { NoticeProvider } from "./src/contexts/NoticeContext";
+import { TrainerProvider } from "./src/contexts/TrainerContext";
 import BarcodeScreen from './BarcodeScreen';
 import QRScreen from './QRScreen';
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -416,9 +417,10 @@ const loginCheck = async () => {
 
 return (
   <SafeAreaProvider>
-        <MessageProvider>
-          <NoticeProvider>
+        <TrainerProvider>
           <StatusBar barStyle="dark-content" />
+          <MessageProvider>
+            <NoticeProvider>
 
           <NavigationContainer
             ref={(container) => {
@@ -1023,12 +1025,13 @@ return (
               </View>
             )}
 
-          </NavigationContainer>
-          </NoticeProvider>
-        </MessageProvider>
+            </NavigationContainer>
+                      </NoticeProvider>
+          </MessageProvider>
+        </TrainerProvider>
         </SafeAreaProvider>
 );
-};
+}
 
 const styles = StyleSheet.create({
 

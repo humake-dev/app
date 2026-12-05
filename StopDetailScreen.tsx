@@ -134,9 +134,9 @@ const showConfirm = () => {
       <ScrollView style={styles.scrollView}>
         <View style={styles.content}>
           <View style={styles.contentContainer}>
-            <Text>신청기간</Text>
+            <Text>{t('counsel.application_period')}</Text>
             <Text style={styles.title}>{stop.stop_start_date} ~ {stop.stop_end_date}</Text>
-            <Text>신청사유</Text>
+            <Text>{t('counsel.application_reason')}</Text>
             <Text style={styles.contentText}>{stop.description}</Text>
           </View>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>

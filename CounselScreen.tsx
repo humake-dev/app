@@ -109,13 +109,13 @@ const fetchCounsels = async () => {
     );
   };
 
-  if (loading) {
-    return (
-      <View style={styles.screenContainer}>
-        <Text>Loading Counsels...</Text>
-      </View>
-    );
-  }
+      if (loading) {
+        return (
+          <View style={styles.screenContainer}>
+            <Text>{t('counsel.loading')}</Text>
+          </View>
+        );
+      }
 
   if (total === 0) {
     return (

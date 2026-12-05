@@ -13,16 +13,20 @@
       "user_card" : "User Card",
       "go_to_home" : "Go to Home",
       "logout": "logout",
-      "loading": "loading...",
+      "loading": "Loading...",
       "product": "product",
       "period": "period",
       "number": "number",
       "count": "count",
-      "trainer": "trainer",
+      "trainer": {
+      "no_items": "Trainer not found",
+      "noData": "No trainer data available",
+      "noTrainer": "Trainer Not Found",
+      "loadError": "Failed to load trainer details"
+    },
       "no_enroll": "No Enrolls",
       "no_rent": "No Lockers",
       "insert" : "insert",
-      "edit" : "edit",
       "barcode_saved" : "Saved!",
       "error_barcode_saved" : "Error saving barcode",
       "select" : "Select",
@@ -63,7 +67,7 @@
       "not_exists": "The user does not exist or the password is incorrect",
       "fail": "Login connect fail"
     },
-      "counsel":   {
+    "counsel":   {
         "add": "Counsel Add",
         "selectCourse": "Select Course",
         "title" : "title",
@@ -73,12 +77,17 @@
         "content": "Content",
         "contentPlaceholder": "Please, Insert Content",
         "no_items": "No Counsel",
+        "noData": "No counsel data available",
+        "noConsultation": "No consultation ID provided",
         "waiting" : "waiting",        
         "response" : "reseponse",
         "contentValidate" : "Please enter at least 2 characters",        
         "default": "default",
-        "pt": "pt"
-      },
+        "pt": "pt",
+        "application_period": "Application Period",
+        "application_reason": "Application Reason",
+        "loading": "Loading Counsels..."
+    },
       "notice": {
         "no_items": "No Notice"
       },
