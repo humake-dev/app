@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Alert,
   View,
@@ -9,25 +9,22 @@ import {
   Animated
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useFocusEffect } from '@react-navigation/native';
-import { authFetch } from "./src/utils/api";
+import { useApiQuery } from './src/query/hooks';
+import { hideApiItem } from './src/query/queryClient';
+import { formatDate } from './src/utils/helper';
 
 const CounselScreen = ({ navigation }) => {
   const { t } = useTranslation();
-  const [counsels, setCounsels] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
+  // 작성/삭제 후에는 invalidate 로 자동 갱신
+  const counselsQuery = useApiQuery('/counsels');
+  const counsels = counselsQuery.data?.counsel_list ?? [];
+  const total = counselsQuery.data?.total ?? 0;
+  const loading = counselsQuery.isLoading;
 const [highlightId, setHighlightId] = useState(null);
 
 const fadeAnim = useRef(new Animated.Value(0)).current;
 const flatListRef = useRef(null);
 
-  useFocusEffect(
-  useCallback(() => {
-    // 화면이 포커스될 때마다 실행
-    fetchCounsels();
-  }, [])
-  );
 
   useEffect(() => {
 
@@ -58,37 +55,17 @@ const flatListRef = useRef(null);
 
   const handleDeleteCounsel = async (counselId) => {
     try {
-      const response = await authFetch(`/counsels/hide/${counselId}`, {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
-        },
+      await hideApiItem({
+        listUrl: '/counsels',
+        listKey: 'counsel_list',
+        id: counselId,
+        hideUrl: `/counsels/hide/${counselId}`,
       });
-      
-      if (response.ok) {
-        // Refresh the messages list after successful deletion
-        fetchCounsels();
-      }
     } catch (error) {
       console.error('Error deleting counsel:', error);
     }
   };
 
-const fetchCounsels = async () => {
-  try {
-    const response = await authFetch(`/counsels`, {
-      headers: { "Content-Type": "application/json" },
-    });
-
-    const data = await response.json();
-    setCounsels(data.counsel_list);
-    setTotal(data.total || 0);
-  } catch (e) {
-    console.error(e);
-  } finally {
-    setLoading(false);
-  }
-};
 
     const showConfirm = (counselId) => {
     Alert.alert(
@@ -175,7 +152,7 @@ const renderCounselItem = ({ item }) => {
         </View>
 
         <Text style={styles.counselCreatedAt}>
-          {new Date(item.created_at).toLocaleDateString()}
+          {formatDate(item.created_at)}
         </Text>
       </TouchableOpacity>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Alert,
   View,
@@ -11,13 +11,17 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { authFetch } from "./src/utils/api";
+import { useApiQuery } from './src/query/hooks';
+import { hideApiItem } from './src/query/queryClient';
+import { formatDate } from './src/utils/helper';
 
 const CounselDetailScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const route = useRoute();
-  const [counsel, setCounsel] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const counselId = route.params?.id;
+  const counselQuery = useApiQuery(counselId ? `/counsels/${counselId}` : null);
+  const counsel = counselQuery.data ?? null;
+  const loading = counselQuery.isLoading;
 
   // 상담 ID가 없을 때
   if (!route.params?.id) {
@@ -32,26 +36,6 @@ const CounselDetailScreen = ({ navigation }) => {
     );
   }
 
-  const fetchCounsel = async () => {
-    try {
-      const response = await authFetch(`/counsels/${route.params.id}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setCounsel(data);
-      } else {
-        throw new Error('Failed to fetch counsel data');
-      }
-    } catch (error) {
-      console.error('Error fetching counsel:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
 
   const showConfirm = () => {
@@ -75,25 +59,18 @@ const CounselDetailScreen = ({ navigation }) => {
 
   const hideCounsel = async () => {
     try {
-      const response = await authFetch(`/counsels/hide/${route.params.id}`, {
-        method: 'POST',
+      await hideApiItem({
+        listUrl: '/counsels',
+        listKey: 'counsel_list',
+        id: counselId,
+        hideUrl: `/counsels/hide/${counselId}`,
       });
-
-      if (response.ok) {
-        // Refresh the previous screen before going back
-        navigation.setParams({ refresh: true });
-        navigation.goBack();
-      } else {
-        throw new Error('Failed to hide message');
-      }
+      navigation.goBack();
     } catch (error) {
-      console.error('Error hiding message:', error);
+      console.error('Error hiding counsel:', error);
     }
   };
 
-  useEffect(() => {
-    fetchCounsel();
-  }, [navigation, route.params.id]);
 
   if (loading) {
     return (
@@ -132,7 +109,7 @@ const CounselDetailScreen = ({ navigation }) => {
     {/* 질문 */}
     <View style={styles.contentContainer}>
       <Text style={styles.date}>
-        {new Date(counsel.created_at).toLocaleDateString()}
+        {formatDate(counsel.created_at)}
       </Text>
 
       <Text style={styles.contentText}>
@@ -153,7 +130,7 @@ const CounselDetailScreen = ({ navigation }) => {
         </Text>
 
         <Text style={styles.responseDate}>
-          {new Date(counsel.response.created_at).toLocaleDateString()}
+          {formatDate(counsel.response.created_at)}
         </Text>
       </View>
     )}

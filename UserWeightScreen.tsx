@@ -18,21 +18,38 @@ import {
 
 import { useTranslation } from 'react-i18next';
 import { LineChart } from 'react-native-chart-kit';
-import { useRoute } from '@react-navigation/native';
 import { useUser } from './src/contexts/UserContext';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
 
 const UserWeightScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
 
-  const [userWeights, setUserWeights] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedType, setSelectedType] = useState('day');
-  const [userBMI, setUserBMI] = useState(0);
-
   const userContext = useUser();
   const user = userContext?.user;
-  const route = useRoute();
+
+  const [selectedType, setSelectedType] = useState('day');
+
+  // 체중 데이터 조회 (기록 후에는 invalidate 로 자동 갱신)
+  const height = user?.user_height?.height;
+  const weightUrl =
+    selectedType === 'week'
+      ? '/user_weights?week=1'
+      : selectedType === 'month'
+        ? '/user_weights?month=1'
+        : '/user_weights';
+
+  const weightQuery = useApiQuery(height ? weightUrl : null);
+  const userWeights = weightQuery.data?.user_weight_list ?? [];
+  const loading = weightQuery.isLoading;
+
+  // BMI 계산
+  const userBMI = (() => {
+    if (!height || userWeights.length === 0) return 0;
+    const weight = Number(userWeights[0].avg_weight);
+    const heightMeter = Number(height) / 100;
+    return Number((weight / (heightMeter * heightMeter)).toFixed(2));
+  })();
+
 
   // 현재 앱 언어
   const locale = i18n.resolvedLanguage || i18n.language || 'en';
@@ -115,67 +132,6 @@ const UserWeightScreen = ({ navigation }) => {
     };
   };
 
-  // 체중 데이터 조회
-  const fetchUserWeights = useCallback(async () => {
-    const height = user?.user_height?.height;
-
-    if (!height) {
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      let url = '/user_weights';
-
-      if (selectedType === 'week') {
-        url += '?week=1';
-      } else if (selectedType === 'month') {
-        url += '?month=1';
-      }
-
-      const response = await authFetch(url);
-
-      if (response.ok) {
-        const data = await response.json();
-
-        const weightList = data.user_weight_list || [];
-
-        setUserWeights(weightList);
-
-        // BMI 계산
-        if (weightList.length > 0) {
-          const weight = Number(weightList[0].avg_weight);
-          const heightMeter = Number(height) / 100;
-
-          const bmi = Number(
-            (weight / (heightMeter * heightMeter)).toFixed(2)
-          );
-
-          setUserBMI(bmi);
-        } else {
-          setUserBMI(0);
-        }
-      }
-
-    } catch (error) {
-      console.error('Error fetching user weights:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedType, user?.user_height?.height]);
-
-  // 기간 변경 시 조회
-  useEffect(() => {
-    fetchUserWeights();
-  }, [fetchUserWeights]);
-
-  // 다른 화면에서 돌아왔을 때 갱신
-  useEffect(() => {
-    if (route.params?.refresh) {
-      fetchUserWeights();
-    }
-  }, [route.params?.refresh, fetchUserWeights]);
 
   // 차트 데이터
   const chartLabels = [...userWeights]

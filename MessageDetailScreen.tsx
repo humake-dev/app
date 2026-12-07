@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,49 +8,39 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { useRoute } from '@react-navigation/native';
 import { useMessageContext } from './src/contexts/MessageContext';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
+import { sendApi } from './src/query/queryClient';
+import { formatDate } from './src/utils/helper';
 
 const MessageDetailScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const route = useRoute();
+  const messageId = route.params?.id;
 
-  const { messages,fetchMessageDetail } = useMessageContext();
+  const { messages } = useMessageContext();
 
-  const [message, setMessage] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // 목록에 있는 기본 정보 (상세 응답 전/오프라인일 때 표시)
+  const listItem = messages.find((item: any) => String(item.id) === String(messageId));
 
+  const detailQuery = useApiQuery(messageId ? `/messages/${messageId}` : null);
+
+  const message = detailQuery.data
+    ? { ...listItem, ...detailQuery.data }
+    : listItem ?? null;
+  const loading = !message && detailQuery.isLoading;
+
+  // 읽음 처리 (오프라인이면 연결 후 전송)
   useEffect(() => {
-    let mounted = true;
+    if (!messageId) return;
+    sendApi({ url: `/messages/read/${messageId}` }).catch(error =>
+      console.error('Error marking message read:', error),
+    );
+  }, [messageId]);
 
-    const loadMessage = async () => {
-      try {
-        const data = await fetchMessageDetail(route.params?.id);
-
-        if (mounted) {
-          setMessage(data);
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    if (route.params?.id) {
-      loadMessage();
-    } else {
-      setLoading(false);
-    }
-
-    return () => {
-      mounted = false;
-    };
-  }, [route.params?.id, fetchMessageDetail]);
-
-  // 상담 ID가 없을 때
-  if (!route.params?.id) {
+  // 메시지 ID가 없을 때
+  if (!messageId) {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
@@ -61,38 +51,6 @@ const MessageDetailScreen = ({ navigation }) => {
       </View>
     );
   }
-
-  const fetchMessageRead = async () => {
-    try {
-            const response = await authFetch(`/messages/read/${route.params.id}`, {
-              method: 'POST',
-              headers: {
-                "Content-Type": "application/json",
-              },
-            });
-
-      if (response.ok) {
-      } else {
-        throw new Error('Failed to fetch message data');
-      }
-    } catch (error) {
-      console.error('Error fetching message:', error);
-    }
-  };
-
-  useEffect(() => {
-  if (!route.params?.id) {
-    setLoading(false);
-    return;
-  }
-
-  const data = messages.find(
-    item => String(item.id) === String(route.params.id)
-  );
-
-  setMessage(data || null);
-  setLoading(false);
-}, [messages, route.params?.id]);
 
   const goBackToList = () => {
     navigation.setParams({ refresh: true });
@@ -125,7 +83,7 @@ const MessageDetailScreen = ({ navigation }) => {
         <View style={styles.content}>
           <View style={styles.contentContainer}>
             <Text style={styles.date}>
-              {new Date(message.created_at).toLocaleDateString()}
+              {formatDate(message.created_at)}
             </Text>
             <Text style={styles.title}>{message.title}</Text>
             <Text style={styles.contentText}>{message.content}</Text>

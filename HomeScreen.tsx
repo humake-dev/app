@@ -23,6 +23,9 @@ import NoticeScreen from './NoticeScreen';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { uploadProfileImageFlow } from './src/utils/profileImageUploader';
 import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
+import { diffDaysFromToday, formatDate } from './src/utils/helper';
+import { buildBlobImageUrl } from './src/utils/image';
 import i18n from './i18n/i18n';
 import { useMessageContext } from "./src/contexts/MessageContext";
 import Barcode from '@kichiyaki/react-native-barcode-generator';
@@ -50,8 +53,10 @@ const HomeScreen = ({navigation, route, isMenuOpen,  toggleMenu, attendanceTotal
     const windowWidth = Dimensions.get('window').width;
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const originalBrightnessRef = useRef(null);    
-    const [branch, setBranch] = useState();
     const { user, appMode } = useUser();
+    // 지점 정보 (게스트는 기본 지점)
+    const branchQuery = useApiQuery('/branches/me', { enabled: appMode !== 'guest' });
+    const branch = appMode === 'guest' ? { id: 1 } : branchQuery.data;
 
 const [routes] = useState([
   { key: 'first', title: t('tabMenu.message') },
@@ -72,36 +77,7 @@ const [routes] = useState([
       }
     }, [route.params]);
 
-useEffect(() => {
-  const fetchBranch = async () => {
 
-    if (appMode === 'guest') {
-      setBranch({ id: 1 });
-      return;
-    }
-
-    try {
-      const response = await authFetch(`/branches/me`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch branch data');
-      }
-
-      const data = await response.json();
-
-      setBranch(data);
-
-    } catch (error) {
-      console.error('Error fetching branch:', error);
-    }
-  };
-
-  fetchBranch();
-}, [appMode]);
 
     
       // 앱 시작 시 저장된 탭 인덱스 로딩
@@ -229,6 +205,8 @@ useEffect(() => {
   return null;
 };
 
+const branchImageUrl = buildBlobImageUrl('branch', branch?.id, branch);
+
 const mainImageGesture = Gesture.Pan()
   .activeOffsetX(-30)
   .failOffsetY([-20, 20])
@@ -244,9 +222,9 @@ const mainImageGesture = Gesture.Pan()
     <View style={styles.container}>
       <View style={styles.imageContainer}>
 <GestureDetector gesture={mainImageGesture}>
-            {branch?.picture_url ? (
+            {branchImageUrl ? (
               <Image
-                source={{uri: `https://humake.blob.core.windows.net/humake/branch/${branch.id}/${branch.picture_url}`}}
+                source={{uri: branchImageUrl}}
                 style={styles.mainImage}
                 resizeMode="cover"
               />
@@ -379,6 +357,8 @@ prevCategoryRef.current = selectedCategory;
 
 // Tab screens
 const SecondRoute = ({navigation, t, user, attendanceTotal, reservationTotal, enrollInfo}) => {
+  const userImageUrl = buildBlobImageUrl('user', user?.branch_id, user);
+  const trainerImageUrl = buildBlobImageUrl('employee', user?.branch_id, user?.trainer);
   const now = new Date();
   const monthStr = now.toLocaleString(i18n.language, { month: "long" });
 
@@ -405,23 +385,7 @@ const handleUploadProfileImage = async (image) => {
   }
 };
 
-const formatDate = (dateStr, locale) =>
-  new Date(dateStr).toLocaleDateString(locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
-
-const diffDaysFromToday = (dateStr) => {
-  const todayStr = new Date().toISOString().slice(0, 10);
-
-  const toUtcDate = (d) => {
-    const [y, m, day] = d.split('-').map(Number);
-    return Date.UTC(y, m - 1, day);
-  };
-
-  return (toUtcDate(dateStr) - toUtcDate(todayStr)) / 86400000;
-};  
+  
 
 const renderEnrollInfo = (enrollInfo) => {
   if (!enrollInfo || !enrollInfo.total) {
@@ -433,7 +397,7 @@ const renderEnrollInfo = (enrollInfo) => {
   }
 
   const endDateStr = enrollInfo.enroll_list[0].end_date;
-  const formattedDate = formatDate(endDateStr, i18n.language);
+  const formattedDate = formatDate(endDateStr);
   const diffDays = diffDaysFromToday(endDateStr);
 
   return (
@@ -441,7 +405,7 @@ const renderEnrollInfo = (enrollInfo) => {
       <AppText style={styles.enrollInfoText}>
         <Trans
           i18nKey="deadline.remaining"
-          values={{ date: formattedDate, days: Math.max(0, diffDays) }}
+          values={{ date: formattedDate, days: Math.max(0, diffDays ?? 0) }}
           components={[
             <AppText key="date" />,
             <AppText key="days" style={styles.enrollInfoHighlight} />
@@ -478,11 +442,11 @@ const renderEnrollInfo = (enrollInfo) => {
           </Lightbox>
         ) : (  */}
 <TouchableOpacity activeOpacity={0.8}>
-{user?.picture?.picture_url ? (
+{userImageUrl ? (
 <Lightbox activeProps={{ style: styles.fullScreenImage }}>
 <Image
 source={{
-uri: `https://humake.blob.core.windows.net/humake/user/${user?.branch_id}/${user.picture.picture_url}`,
+uri: userImageUrl,
 }}
 style={styles.memberImage}
 resizeMode="cover"
@@ -514,9 +478,9 @@ resizeMode="cover"
           <TouchableOpacity
             style={styles.imageButton}
             onPress={() => navigation.navigate('Trainer')}>
-          {user?.trainer?.picture?.picture_url ?  ( 
+          {trainerImageUrl ?  ( 
             <Image
-            source={{uri: `https://humake.blob.core.windows.net/humake/employee/${user?.branch_id}/${user.trainer.picture.picture_url}`}}
+            source={{uri: trainerImageUrl}}
             style={[styles.imageIcon, { borderRadius: 24 }]}
           />
           ) : (

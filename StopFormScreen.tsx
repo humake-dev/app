@@ -9,7 +9,8 @@ import {
   Alert,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { authFetch } from "./src/utils/api";
+import { sendApi } from "./src/query/queryClient";
+import { formatDate as formatDisplayDate } from './src/utils/helper';
 import DatePickerModal from "./DatePickerModal";
 
 const StopFormScreen = ({ navigation }) => {
@@ -65,21 +66,25 @@ const StopFormScreen = ({ navigation }) => {
     if (!validate()) return;
 
     try {
-      const response = await authFetch(`/stops`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const { queued } = await sendApi({
+        url: '/stops',
+        body: {
           stop_start_date: formatDate(startDate),
           stop_end_date: formatDate(endDate),
           description: content,
-        }),
+        },
+        invalidate: ['/stops'],
       });
 
-      if (response.ok) {
-        navigation.goBack();
-      } else {
-        throw new Error("Failed");
+      if (queued) {
+        // 확인 후 뒤로 (바로 이동하면 Android 에서 알림창이 닫힘)
+      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
+        { text: t('common.confirm'), onPress: () => navigation.goBack() },
+      ]);
+      return;
       }
+
+      navigation.goBack();
     } catch (error) {
       Alert.alert(
         t("common.error"),
@@ -113,7 +118,7 @@ const StopFormScreen = ({ navigation }) => {
               onPress={() => setShowStartPicker(true)}
             >
               <Text style={styles.dateText}>
-                {startDate.toLocaleDateString("ko-KR")}
+                {formatDisplayDate(startDate)}
               </Text>
             </TouchableOpacity>
 
@@ -128,7 +133,7 @@ const StopFormScreen = ({ navigation }) => {
               onPress={() => setShowEndPicker(true)}
             >
               <Text style={styles.dateText}>
-                {endDate.toLocaleDateString("ko-KR")}
+                {formatDisplayDate(endDate)}
               </Text>
             </TouchableOpacity>
           </View>

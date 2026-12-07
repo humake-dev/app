@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -11,15 +11,22 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
+import { useTrainerContext } from './src/contexts/TrainerContext';
 import TrainerImage from './src/components/TrainerImage';
 
 const TrainerDetailScreen = () => {
   const { t } = useTranslation();
   const route = useRoute();
   const navigation = useNavigation();
-  const [trainer, setTrainer] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const trainerId = route.params?.id;
+  const { trainers } = useTrainerContext();
+
+  // 상세가 아직 없으면 목록 데이터로 먼저 표시
+  const listItem = trainers.find((item: any) => String(item.id) === String(trainerId));
+  const trainerQuery = useApiQuery(trainerId ? `/trainers/${trainerId}` : null);
+  const trainer = trainerQuery.data ?? listItem ?? null;
+  const loading = !trainer && trainerQuery.isLoading;
 
   // 트레이너 ID가 없을 때
   if (!route.params?.id) {
@@ -34,30 +41,6 @@ const TrainerDetailScreen = () => {
     );
   }
 
-  const fetchTrainer = async () => {
-    try {
-      const response = await authFetch(`/trainers/${route.params.id}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setTrainer(data);
-      } else {
-        throw new Error('Failed to fetch trainer data');
-      }
-    } catch (error) {
-      console.error('Error fetching trainer:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTrainer();
-  }, [navigation, route.params.id]);
 
   if (loading) {
     return (
@@ -86,7 +69,7 @@ const TrainerDetailScreen = () => {
           <View style={styles.contentContainer}>
             <View style={styles.header}>
               <TrainerImage 
-                item={{ branch_id: trainer.branch_id, picture_url: trainer.picture_url }} 
+                item={trainer} 
                 containerStyle={styles.profileContainer}
                 imageStyle={styles.profileImage}
                 showLightbox={true}

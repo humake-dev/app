@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -11,44 +11,25 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useNoticeContext } from './src/contexts/NoticeContext';
+import { useApiQuery } from './src/query/hooks';
 
 const NoticeDetailScreen = () => {
   const { t } = useTranslation();
   const route = useRoute();
   const navigation = useNavigation();
+  const noticeId = route.params?.id;
 
-  const { fetchNoticeDetail } = useNoticeContext();
+  const { notices } = useNoticeContext();
 
-  const [notice, setNotice] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // 목록의 제목/날짜 + 상세 응답의 본문(content) 병합
+  const listItem = notices.find((item: any) => String(item.id) === String(noticeId));
 
-  useEffect(() => {
-    let mounted = true;
+  const detailQuery = useApiQuery(noticeId ? `/notices/${noticeId}` : null);
 
-    const loadNotice = async () => {
-      try {
-        const data = await fetchNoticeDetail(route.params?.id);
-
-        if (mounted) {
-          setNotice(data);
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    if (route.params?.id) {
-      loadNotice();
-    } else {
-      setLoading(false);
-    }
-
-    return () => {
-      mounted = false;
-    };
-  }, [route.params?.id, fetchNoticeDetail]);
+  const notice = detailQuery.data
+    ? { ...listItem, ...(detailQuery.data.notice ?? detailQuery.data) }
+    : listItem ?? null;
+  const loading = !!noticeId && !notice && detailQuery.isLoading;
 
   if (loading) {
     return (
@@ -66,7 +47,7 @@ const NoticeDetailScreen = () => {
         </Text>
 
         <Text style={styles.errorMessage}>
-          {t('message.noMessage')}
+          {t('notice.noData')}
         </Text>
 
         <TouchableOpacity

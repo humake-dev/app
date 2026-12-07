@@ -1,12 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, FlatList,  Alert, ScrollView, Dimensions, Image, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import { useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
 import { useUser } from './src/contexts/UserContext';
-import { authFetch } from './src/utils/api';
-import { formatDate } from './src/utils/helper';
+import { useApiQuery } from './src/query/hooks';
+import { buildBlobImageUrl } from './src/utils/image';
+import { formatDateRange, isPastDate } from './src/utils/helper';
 import { uploadProfileImageFlow } from './src/utils/profileImageUploader';
 
 const UserScreen = () => {
@@ -39,37 +40,16 @@ const UserScreen = () => {
   
   const FirstRoute = ({navigation, t, user}) => {
 
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchEnrolls = async () => {
-      try {
-        const response = await authFetch('/enrolls?primary_only=false&current_only=false', {
-          headers: { "Content-Type": "application/json" },
-        });
-        if (response.ok) {
-          const json = await response.json();
-          setData(json.enroll_list || []);
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchEnrolls();
-  }, []);
+  const enrollQuery = useApiQuery('/enrolls?primary_only=false&current_only=false');
+  const data = enrollQuery.data?.enroll_list ?? [];
+  const loading = enrollQuery.isLoading;
 
 const renderEnrollItem = ({ item }) => {
   const isQuantityType = item.lesson_type === 4;
   const remainCount = item.quantity - item.use_quantity;
 
   // 종료일이 현재 날짜보다 이전인지 확인
-  const isExpired = item.end_date
-    ? new Date(item.end_date).setHours(0, 0, 0, 0) <
-      new Date().setHours(0, 0, 0, 0)
-    : false;
+  const isExpired = isPastDate(item.end_date);
 
   return (
     <View style={styles.itemBox}>
@@ -80,7 +60,7 @@ const renderEnrollItem = ({ item }) => {
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
         {isQuantityType
           ? `${t('user.remain_count', { count: remainCount })}`
-          : `${t('enroll.start_date', { date: formatDate(item.start_date) })} ~ ${t('enroll.end_date', { date: formatDate(item.end_date) })}`}
+          : formatDateRange(item.start_date, item.end_date)}
       </Text>
 
       <Text style={[styles.itemText, isExpired && styles.disabledText]}>
@@ -118,34 +98,16 @@ const renderEnrollItem = ({ item }) => {
 };
 
   const SecondRoute = ({navigation, t, user}) => {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchRents = async () => {
-      try {
-        const response = await authFetch('/rents', {
-          headers: { "Content-Type": "application/json" },
-        });
-        if (response.ok) {
-          const json = await response.json();
-          setData(json.rent_list || []);
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchRents();
-  }, []);
+  const rentQuery = useApiQuery('/rents');
+  const data = rentQuery.data?.rent_list ?? [];
+  const loading = rentQuery.isLoading;
 
   const renderRentItem = ({ item }) => {
       return (
             <View style={styles.itemBox}>
         <Text style={styles.itemText}>{item.product_title}</Text>
         <Text style={styles.itemText}>
-          {t('enroll.start_date', { date: formatDate(item.start_date) })} ~ {t('enroll.end_date', { date: formatDate(item.end_date) })}
+          {formatDateRange(item.start_date, item.end_date)}
         </Text>
             <Text style={styles.itemText}>{t('user.rent_number', { number: item.no })}</Text>
         </View>
@@ -180,6 +142,7 @@ const renderEnrollItem = ({ item }) => {
 };
 
   const ThirdRoute = ({navigation, t, user}) => {
+    const userImageUrl = buildBlobImageUrl('user', user?.branch_id, user);
     return (
       <View style={styles.container}>
         <ScrollView style={styles.scrollView}>
@@ -189,11 +152,11 @@ const renderEnrollItem = ({ item }) => {
 <View style={styles.userNumberRow}>
 <View style={styles.memberImageContainer}>
 <TouchableOpacity activeOpacity={0.8}>
-{user?.picture?.picture_url ? (
+{userImageUrl ? (
 <Lightbox activeProps={{ style: styles.fullScreenImage }}>
 <Image
 source={{
-uri: `https://humake.blob.core.windows.net/humake/user/${user?.branch_id}/${user.picture.picture_url}`,
+uri: userImageUrl,
 }}
 style={styles.memberImage}
 resizeMode="cover"
@@ -223,7 +186,7 @@ resizeMode="cover"
   <View style={styles.heightRow}>
     <Text style={styles.userHeight}>
       {t('height.label')} {user?.user_height?.height
-        ? `${user.user_height.height} ${t('height_unit')}`
+        ? `${user.user_height.height} ${t('user_height.height_unit')}`
         : t('height.empty')}
     </Text>
 

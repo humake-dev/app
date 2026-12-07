@@ -59,18 +59,35 @@ import BarcodeScreen from './BarcodeScreen';
 import QRScreen from './QRScreen';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import messaging from '@react-native-firebase/messaging';
-import { authFetch, fetchUser } from './src/utils/api';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import {
+  clearQueryData,
+  invalidateApi,
+  persistOptions,
+  queryClient,
+  sendApi,
+} from './src/query/queryClient';
+import { useApiQuery } from './src/query/hooks';
 import { initializeProfileDatabaseWithSeed } from './src/database/profileDatabse';
 import ProfileScreen from './Profile';
 
 const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <I18nextProvider i18n={i18n}>
-        <UserProvider>
-          <AppContent />
-        </UserProvider>
-      </I18nextProvider>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={persistOptions}
+        onSuccess={() => {
+          // 오프라인 동안 쌓인 저장 요청 전송 후 화면 데이터 갱신
+          queryClient.resumePausedMutations().then(() => invalidateApi('/'));
+        }}
+      >
+        <I18nextProvider i18n={i18n}>
+          <UserProvider>
+            <AppContent />
+          </UserProvider>
+        </I18nextProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
 };
@@ -97,9 +114,16 @@ const {
   isLoading,
 } = useUser();
 
-  const [attendanceTotal, setAttendanceTotal] = useState(0);
-  const [reservationTotal, setReservationTotal] = useState(0);
-  const [enrollInfo, setEnrollInfo] = useState({});
+  // 홈 화면 요약 정보 (이번 달 출석/PT, 수강)
+  const now = new Date();
+  const thisMonthQuery = `year=${now.getFullYear()}&month=${now.getMonth() + 1}`;
+
+  const { data: enrollInfo = {} } = useApiQuery('/enrolls', { enabled: isLoggedIn });
+  const { data: reservationData } = useApiQuery(`/reservations?${thisMonthQuery}`, { enabled: isLoggedIn });
+  const { data: entranceData } = useApiQuery(`/entrances?${thisMonthQuery}`, { enabled: isLoggedIn });
+
+  const reservationTotal = reservationData?.total ?? 0;
+  const attendanceTotal = entranceData?.total ?? 0;
   const [fcmToken, setFcmToken] = useState(null);
 //
 useEffect(() => {
@@ -164,9 +188,6 @@ useEffect(() => {
   initializeApp();
 }, []);
 
-useEffect(() => {
-  loginCheck();
-}, []);
 
 //
 // 2️⃣ 로그인 + 토큰 둘 다 준비되면 서버 전송
@@ -176,15 +197,10 @@ useEffect(() => {
 
   const sendToken = async () => {
     try {
-      await authFetch(`/user-devices`, {
-        method: 'POST',
-        body: JSON.stringify({
-          token: fcmToken,
-          os: Platform.OS
-        }),
-        headers: {
-          "Content-Type": "application/json",
-        },
+      // 오프라인이면 대기 후 연결되면 전송
+      await sendApi({
+        url: '/user-devices',
+        body: { token: fcmToken, os: Platform.OS },
       });
     } catch (e) {
       console.log('FCM SEND ERROR:', e);
@@ -195,13 +211,6 @@ useEffect(() => {
 
 }, [isLoggedIn, fcmToken]);
 
-useEffect(() => {
-  if (!isLoggedIn) return;
-
-  getPt();
-  getEntrance();
-  getEnroll();
-}, [isLoggedIn]);
 
 
   useEffect(() => {
@@ -304,6 +313,9 @@ const handleLogout = async () => {
     // 2️⃣ 토큰 삭제
     await AsyncStorage.multiRemove(["accessToken", "refreshToken"]);
 
+    // 로컬(오프라인) 캐시 · 대기 요청 삭제
+    await clearQueryData();
+
     // 3️⃣ 로그인 상태 변경
     setUser(null);
 
@@ -313,106 +325,6 @@ const handleLogout = async () => {
   }
 };
 
-
-  const getEnroll = async () => {
-    try {
-      if (!isLoggedIn) {
-        return;
-      }
-
-      const response = await authFetch(`/enrolls`, {
-        method: 'GET',
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setEnrollInfo(data);
-      } else {
-        throw new Error('Failed to fetch reservation data');
-      }
-    } catch (error) {
-      console.error('Error during reservation fetch:', error);
-    }
-  };    
-
-  const getPt = async () => {
-    try {
-      if (!isLoggedIn) {
-        return;
-      }
-
-      const date = new Date();
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-
-      const response = await authFetch(`/reservations?year=${year}&month=${month}`, {
-        method: 'GET',
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setReservationTotal(data.total);
-      } else {
-        throw new Error('Failed to fetch reservation data');
-      }
-    } catch (error) {
-      console.error('Error during reservation fetch:', error);
-    }
-  };  
-
-
-  const getEntrance = async () => {
-    try {
-      if (!isLoggedIn) {
-        return;
-      }
-
-      const date = new Date();
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-
-      console.log(month);
-
-      const response = await authFetch(`/entrances?year=${year}&month=${month}`, {
-        method: 'GET',
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAttendanceTotal(data.total);
-      } else {
-        throw new Error('Failed to fetch entrance data');
-      }
-    } catch (error) {
-      console.error('Error during entrance fetch:', error);
-    }
-  };
-
-  
-const loginCheck = async () => {
-  const token = await AsyncStorage.getItem("accessToken");
-
-  if (!token) {
-    return;
-  }
-
-  try {
-    const userData = await fetchUser();
-    setUser(userData);
-  } catch (e) {
-    console.log("토큰 파싱 실패", e);
-    setUser(null);
-  }
-};
 
 
 return (

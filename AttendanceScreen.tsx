@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, StyleSheet, Text, FlatList, TouchableOpacity,ActivityIndicator, Alert} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
-import { authFetch } from "./src/utils/api";
+import { useApiQuery } from './src/query/hooks';
 import { formatSelectedDate } from './src/utils/helper';
 
 const AttendanceScreen = ({ navigation }) => {
@@ -15,11 +15,40 @@ const AttendanceScreen = ({ navigation }) => {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [attendanceCount, setAttendanceCount] = useState(0);
-  const [markedDates, setMarkedDates] = useState({});
+  // 월별 출석 (횟수 + 달력 표시)
+  const monthQuery = useApiQuery(`/entrances?month=${selectedMonth}&year=${selectedYear}`);
+  const attendanceCount = monthQuery.data?.total ?? 0;
 
-  const [attendances, setAttendances] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const markedDates = useMemo(() => {
+    const marks = {};
+    (monthQuery.data?.entrance_list ?? []).forEach(item => {
+      if (item.in_time) {
+        marks[item.in_time.split('T')[0]] = { marked: true, dotColor: '#FF69B4' };
+      }
+    });
+    return marks;
+  }, [monthQuery.data]);
+
+  // 선택한 날짜의 출석 목록
+  const [selYear, selMonth, selDay] = selectedDate ? selectedDate.split('-').map(Number) : [];
+  const dayQuery = useApiQuery(
+    selectedDate ? `/entrances?month=${selMonth}&year=${selYear}&day=${selDay}` : null,
+  );
+  const attendances = useMemo(
+    () =>
+      (dayQuery.data?.entrance_list ?? []).map(item => ({
+        id: item.id.toString(),
+        in_time: item.in_time, // 원본 문자열
+      })),
+    [dayQuery.data],
+  );
+  const loading = !selectedDate || dayQuery.isLoading;
+
+  useEffect(() => {
+    if (dayQuery.isError && !dayQuery.data) {
+      Alert.alert(t('errors.error'), t('errors.fetchAttendancesFailed'));
+    }
+  }, [dayQuery.isError, dayQuery.data, t]);
   const [currentMonthName, setCurrentMonthName] = useState('');
 
   useEffect(() => {
@@ -42,16 +71,13 @@ useEffect(() => {
    const monthNames = t('calendar.monthNames', { returnObjects: true });
    const currentMonthName = setCurrentMonthName(monthNames[selectedMonth-1]);
 
-  fetchAttendanceMarks();
 }, [i18n.isInitialized, selectedMonth, selectedYear]);
 
 useEffect(() => {
   const today = new Date();
   const todayString = new Date().toLocaleDateString('en-CA'); // ✅ 로컬 YYYY-MM-DD
-  const dayOnly = today.getDate(); // 1~31 숫자
 
   setSelectedDate(todayString);
-  fetchAttendances(dayOnly);
 }, []);
 
   const today = new Date();
@@ -76,75 +102,8 @@ useEffect(() => {
   const disabledFutureDates = getDisabledFutureDates(today, 0);
 
 
-   const fetchAttendanceMarks = async () => {
-    try {
-      const response = await authFetch(`/entrances?month=${selectedMonth}&year=${selectedYear}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const data = await response.json();
-
-     // console.log(data);
-
-      setAttendanceCount(data.total);
-
-      if (data.total > 0) {
-        const newMarks = {};
-        data.entrance_list.forEach(dateStr => {
-          if (dateStr.in_time) {
-            const dateKey = dateStr.in_time.split('T')[0];
-            newMarks[dateKey] = {
-              ...markedDates[dateKey],
-              marked: true,
-              dotColor: '#FF69B4',
-            };
-          }
-        });
-  
-        setMarkedDates(prev => ({
-          ...prev,
-          ...newMarks,
-        }));
-      }
-    } catch (error) {
-      console.error('JSON parse error:', response);
-      console.error('Error fetching attendance:', error);
-    }
-  };
 
 
-const fetchAttendances = async (date) => {
-  try {
-    setLoading(true);
-      const response = await authFetch(`/entrances?month=${selectedMonth}&year=${selectedYear}&day=${date}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-    const data = await response.json();
-    console.log('Raw API data:', data);
-
-if (data.total > 0) {
-  const formattedSchedules = data.entrance_list.map((item) => ({
-    id: item.id.toString(),
-    in_time: item.in_time, // 원본 문자열
-  }));
-  setAttendances(formattedSchedules); // **배열만 저장**
-} else {
-  setAttendances([]);
-}
-  } catch (error) {
-    console.error('Error fetching attendance:', error);
-    Alert.alert(t('errors.error'), t('errors.fetchAttendancesFailed'));
-    setAttendances([]);
-  } finally {
-    setLoading(false);
-  }
-};
 
 
 
@@ -157,10 +116,8 @@ if (data.total > 0) {
     return; // ⛔ 여기서 완전히 종료
   }
 
-    const dayOnly = new Date(day.dateString).getDate();
 
     setSelectedDate(day.dateString);
-    fetchAttendances(dayOnly);
   };
 
 const renderAttendanceItem = ({ item }) => {

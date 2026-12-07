@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useMessageContext } from './src/contexts/MessageContext';
+import { formatDate } from './src/utils/helper';
 
 const MessageScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const MessageScreen = ({ navigation }) => {
         <TouchableOpacity onPress={handlePress} style={styles.messageInfo}>
           <Text style={styles.messageTitle}>{item.title}</Text>
           <Text style={styles.messageCreatedAt}>
-            {new Date(item.created_at).toLocaleDateString()}
+            {formatDate(item.created_at)}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity

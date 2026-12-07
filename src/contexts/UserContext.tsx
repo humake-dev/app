@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -7,6 +8,9 @@ import React, {
 } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useApiQuery } from '../query/hooks';
+import { setApiData } from '../query/queryClient';
+import { isAuthError } from '../utils/api';
 
 type AppMode =
   | 'authenticated'
@@ -44,7 +48,9 @@ export const UserProvider: React.FC<{
   children: ReactNode;
 }> = ({ children }) => {
 
-  const [user, setUser] = useState<any | null>(null);
+  const [user, setUserState] = useState<any | null>(null);
+  // 저장된 토큰이 있으면 /user 조회 (캐시 우선 → 오프라인에서도 로그인 유지)
+  const [hasToken, setHasToken] = useState(false);
 
   const [useGuest, setUseGuest] =
     useState(false);
@@ -106,6 +112,9 @@ export const UserProvider: React.FC<{
             'hasCompletedStart'
           );
 
+        const token = await AsyncStorage.getItem('accessToken');
+        setHasToken(!!token);
+
         setUseGuest(guest === 'true');
 
         setHasCompletedStart(
@@ -134,8 +143,41 @@ export const UserProvider: React.FC<{
 
   }, []);
 
+  const userQuery = useApiQuery('/user', { enabled: hasToken });
+
+  // 서버/캐시의 최신 사용자 정보 반영
+  useEffect(() => {
+    if (hasToken && userQuery.data) {
+      setUserState(userQuery.data);
+    }
+  }, [hasToken, userQuery.data]);
+
+  // 토큰 만료 → 로그아웃
+  useEffect(() => {
+    if (isAuthError(userQuery.error)) {
+      setHasToken(false);
+      setUserState(null);
+    }
+  }, [userQuery.error]);
+
+  /*
+   * 사용자 설정
+   * - 값이 있으면 /user 캐시에도 저장 (로그인 직후, 정보 수정 후)
+   * - null 이면 로그아웃/게스트 종료
+   */
+  const setUser = useCallback((value: any | null) => {
+    setUserState(value);
+
+    if (value) {
+      setApiData('/user', value);
+      setHasToken(true);
+    } else {
+      setHasToken(false);
+    }
+  }, []);
+
   const setGuestMode = async (value: boolean) => {
-  setUseGuestState(value);
+  setUseGuest(value);
 
   await AsyncStorage.setItem(
     'useGuest',

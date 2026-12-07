@@ -25,6 +25,8 @@
     "@react-native/new-app-screen": "0.82.1",
     "@react-navigation/native": "^7.0.17",
     "@react-navigation/stack": "^7.2.1",
+    "@tanstack/react-query": "^5.108.6",
+    "@tanstack/react-query-persist-client": "^5.108.6",
     "base-64": "^1.0.0",
     "buffer": "^6.0.3",
     "cross-env": "^10.1.0",

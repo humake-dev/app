@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Alert,  
   View,
@@ -11,13 +11,17 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
+import { hideApiItem } from './src/query/queryClient';
+import { formatDateRange } from './src/utils/helper';
 
 const StopDetailScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const route = useRoute();
-  const [stop, setStop]  = useState(null);
-  const [loading, setLoading] = useState(true);
+  const stopId = route.params?.id;
+  const stopQuery = useApiQuery(stopId ? `/stops/${stopId}` : null);
+  const stop = stopQuery.data ?? null;
+  const loading = stopQuery.isLoading;
 
     // 상담 ID가 없을 때
     if (!route.params?.id) {
@@ -32,26 +36,6 @@ const StopDetailScreen = ({ navigation }) => {
       );
     }
 
-  const fetchStop = async () => {
-    try {
-      const response = await authFetch(`/stops/${route.params.id}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setStop(data);
-      } else {
-        throw new Error('Failed to fetch counsel data');
-      }
-    } catch (error) {
-      console.error('Error fetching counsel:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
 const showConfirm = () => {
   Alert.alert(
@@ -74,17 +58,13 @@ const showConfirm = () => {
 
   const hideStop = async () => {
     try {
-      const response = await authFetch(`/stops/hide/${route.params.id}`, {
-        method: 'POST',
+      await hideApiItem({
+        listUrl: '/stops',
+        listKey: 'stop_list',
+        id: stopId,
+        hideUrl: `/stops/hide/${stopId}`,
       });
-
-      if (response.ok) {
-        // Refresh the previous screen before going back
-        navigation.setParams({ refresh: true });
-        navigation.goBack();
-      } else {
-        throw new Error('Failed to hide stop');
-      }
+      navigation.goBack();
     } catch (error) {
       console.error('Error hiding stop:', error);
     }
@@ -94,9 +74,6 @@ const showConfirm = () => {
     navigation.setParams({ refresh: true });
   };
 
-  useEffect(() => {
-    fetchStop();
-  }, [navigation, route.params.id]);
 
   if (loading) {
     return (
@@ -110,7 +87,7 @@ const showConfirm = () => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
-        <Text style={styles.errorMessage}>{t('message.noMessage')}</Text>
+        <Text style={styles.errorMessage}>{t('stop.noData')}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.buttonText}>{t('common.backToList')}</Text>
         </TouchableOpacity>
@@ -134,9 +111,9 @@ const showConfirm = () => {
       <ScrollView style={styles.scrollView}>
         <View style={styles.content}>
           <View style={styles.contentContainer}>
-            <Text>{t('counsel.application_period')}</Text>
-            <Text style={styles.title}>{stop.stop_start_date} ~ {stop.stop_end_date}</Text>
-            <Text>{t('counsel.application_reason')}</Text>
+            <Text>{t('stop.stopPeriod')}</Text>
+            <Text style={styles.title}>{formatDateRange(stop.stop_start_date, stop.stop_end_date)}</Text>
+            <Text>{t('stop.content')}</Text>
             <Text style={styles.contentText}>{stop.description}</Text>
           </View>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>

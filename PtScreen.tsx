@@ -1,9 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, StyleSheet, Text, FlatList, TouchableOpacity,ActivityIndicator, Alert} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
 import { formatSelectedDate } from './src/utils/helper';
+
+const convertTime = (dateStr) => {
+  const date = new Date(dateStr);
+
+  return date.toLocaleTimeString('ko-KR', {
+    hour: 'numeric',
+    hour12: true,
+  });
+};
 
 const PtScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -15,11 +24,42 @@ const PtScreen = ({ navigation }) => {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [ptCount, setPtCount] = useState(0);
-  const [markedDates, setMarkedDates] = useState({});
+  // 월별 PT 예약 (횟수 + 달력 표시)
+  const monthQuery = useApiQuery(`/reservations?month=${selectedMonth}&year=${selectedYear}`);
+  const ptCount = monthQuery.data?.total ?? 0;
 
-  const [ptSchedules, setPtSchedules] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const markedDates = useMemo(() => {
+    const marks = {};
+    (monthQuery.data?.reservation_list ?? []).forEach(item => {
+      if (item.start_time) {
+        marks[item.start_time.split('T')[0]] = { marked: true, dotColor: 'red' };
+      }
+    });
+    return marks;
+  }, [monthQuery.data]);
+
+  // 선택한 날짜의 PT 일정
+  const [selYear, selMonth, selDay] = selectedDate ? selectedDate.split('-').map(Number) : [];
+  const dayQuery = useApiQuery(
+    selectedDate ? `/reservations?month=${selMonth}&year=${selYear}&day=${selDay}` : null,
+  );
+  const ptSchedules = useMemo(
+    () =>
+      (dayQuery.data?.reservation_list ?? []).map(item => ({
+        id: item.id.toString(),
+        start_time: convertTime(item.start_time),
+        trainer_name: item.trainer_name,
+        complete: item.complete,
+      })),
+    [dayQuery.data],
+  );
+  const loading = !selectedDate || dayQuery.isLoading;
+
+  useEffect(() => {
+    if (dayQuery.isError && !dayQuery.data) {
+      Alert.alert(t('errors.error'), t('errors.fetchReservationsFailed'));
+    }
+  }, [dayQuery.isError, dayQuery.data, t]);
   const [currentMonthName, setCurrentMonthName] = useState('');
 
   useEffect(() => {
@@ -42,16 +82,13 @@ useEffect(() => {
    const monthNames = t('calendar.monthNames', { returnObjects: true });
    const currentMonthName = setCurrentMonthName(monthNames[selectedMonth-1]);
 
-  fetchPTMarks();
 }, [i18n.isInitialized, selectedMonth, selectedYear]);
 
 useEffect(() => {
   const today = new Date();
   const todayString = new Date().toLocaleDateString('en-CA'); // ✅ 로컬 YYYY-MM-DD
-  const dayOnly = today.getDate(); // 1~31 숫자
 
   setSelectedDate(todayString);
-  fetchReservations(dayOnly);
 }, []);
 
 const statusTextMap: Record<string, string> = {
@@ -70,16 +107,6 @@ const statusTextMap: Record<string, string> = {
   const maxDate = new Date(today);
   maxDate.setMonth(today.getMonth() + 3);
 
-  const convertTime = (dateStr) => {
-    const date = new Date(dateStr);
-
-    const hourStr = date.toLocaleTimeString('ko-KR', {
-      hour: 'numeric',
-      hour12: true  // 24시간제, 원하면 true로 바꿔도 됨
-    });
-
-    return hourStr;
-  }
 
   const getDisabledFutureDates = (fromDate, days) => {
     const disabled = {};
@@ -98,80 +125,11 @@ const statusTextMap: Record<string, string> = {
   const disabledFutureDates = getDisabledFutureDates(maxDate, 90);
 
   const onDayPress = (day) => {
-    const dayOnly = new Date(day.dateString).getDate();
 
     setSelectedDate(day.dateString);
-    fetchReservations(dayOnly);
   };
 
-  const fetchPTMarks = async () => {
-    try {
-      const response = await authFetch(`/reservations?month=${selectedMonth}&year=${selectedYear}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await response.json();
-      setPtCount(data.total);
-  
-      if (data.total > 0) {
-        const newMarks = {};
-        data.reservation_list.forEach(dateStr => {
-          if (dateStr.start_time) {
-            const dateKey = dateStr.start_time.split('T')[0];
-            newMarks[dateKey] = {
-              ...markedDates[dateKey],
-              marked: true,
-              dotColor: 'red',
-            };
-          }
-        });
-  
-        setMarkedDates(prev => ({
-          ...prev,
-          ...newMarks,
-        }));
-      }
-    } catch (error) {
-      console.error('Error fetching attendance:', error);
-    }
-  };
 
-  const fetchReservations = async (date) => {
-      const day = date ?? today.getDate();
-
-    try {
-      setLoading(true);
-        const response = await authFetch(`/reservations?month=${selectedMonth}&year=${selectedYear}&day=${day}`, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-  
-      const data = await response.json();
-
-      console.log('API Response:', data);
-      if (data.total > 0) {
-        const formattedSchedules = data.reservation_list.map((item, index) => ({
-          id: item.id.toString(),
-          start_time: convertTime(item.start_time),
-          trainer_name: item.trainer_name,
-          complete: item.complete
-        }));
-        setPtSchedules(formattedSchedules);
-      } else {
-        console.log('No reservation_list in response');
-        setPtSchedules([]);
-      }
-    } catch (error) {
-      console.error('Error fetching reservations:', error);
-      Alert.alert(t('errors.error'), t('errors.fetchReservationsFailed'));
-      setPtSchedules([]);
-    } finally {
-      setLoading(false);
-    }
-  };
   
 
   const renderPtScheduleItem = ({ item }) => (

@@ -32,7 +32,9 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "error": "Error",
-    "tryAgain": "Please try again"
+    "tryAgain": "Please try again",
+    "offline_title": "Offline",
+    "offline_queued": "You are offline. It will be sent automatically when you are back online."
   },
   "trainer": {
     "no_items": "Trainer not found",
@@ -94,7 +96,8 @@
     "loading": "Loading consultations..."
   },
   "notice": {
-    "no_items": "No notices"
+    "no_items": "No notices",
+    "noData": "No notice data available"
   },
   "stop": {
     "form": "Membership Freeze Application",
@@ -116,7 +119,8 @@
     "status": {
       "approved": "Approved",
       "pending": "Pending Approval"
-    }
+    },
+    "noData": "No freeze data available"
   },
   "attendance": {
     "title": "Attendance",
@@ -124,13 +128,16 @@
     "count": "Attendance"
   },
   "message": {
-    "no_items": "No messages"
+    "no_items": "No messages",
+    "noData": "No message data available",
+    "noMessage": "No message ID provided"
   },
   "user": {
     "enroll_info_failed": "No current enrollment",
     "trainer_label": "Trainer:",
     "no_trainer": "N/A",
-    "remain_count": "{{count}} remaining"
+    "remain_count": "{{count}} remaining",
+    "rent_number": "No. {{number}}"
   },
   "user_weight": {
     "weight": "Weight",
@@ -149,11 +156,16 @@
       "underweight": "Underweight",
       "overweight": "Overweight",
       "obese": "Obese"
-    }
+    },
+    "no_items": "No weight records"
   },
   "user_height": {
     "height_unit": "cm",
-    "empty": "Not entered"
+    "empty": "Not entered",
+    "height": "Height",
+    "required": "Height is required",
+    "required_description": "Please enter your height first to record weight and calculate BMI.",
+    "go_to_form": "Enter Height"
   },
   "height": {
     "label": "Height:",
@@ -217,5 +229,10 @@
   },
   "deadline": {
     "remaining": "Until the end date ({{date}}), <1>{{days}}</1> days remaining"
+  },
+  "errors": {
+    "error": "Error",
+    "fetchAttendancesFailed": "Failed to load attendance.",
+    "fetchReservationsFailed": "Failed to load PT reservations."
   }
 }

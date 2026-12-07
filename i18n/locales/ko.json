@@ -32,7 +32,9 @@
     "cancel": "취소",
     "confirm": "확인",
     "error": "오류",
-    "tryAgain": "다시 시도해주세요"
+    "tryAgain": "다시 시도해주세요",
+    "offline_title": "오프라인",
+    "offline_queued": "오프라인 상태입니다. 네트워크에 연결되면 자동으로 전송됩니다."
   },
   "trainer": {
     "no_items": "강사를 찾을 수 없습니다",
@@ -84,10 +86,14 @@
     "response": "답변",
     "contentValidate": "최소 2자 이상 입력해주세요",
     "default": "기본",
-    "pt": "PT"
+    "pt": "PT",
+    "loading": "상담을 불러오는 중...",
+    "noConsultation": "상담 정보가 없습니다",
+    "noData": "상담 데이터가 없습니다"
   },
   "notice": {
-    "no_items": "공지사항이 없습니다"
+    "no_items": "공지사항이 없습니다",
+    "noData": "공지사항 데이터가 없습니다"
   },
   "stop": {
     "form": "휴회신청을 작성해주세요",
@@ -109,7 +115,8 @@
     "status": {
       "approved": "승인됨",
       "pending": "승인 대기중"
-    }
+    },
+    "noData": "휴회 데이터가 없습니다"
   },
   "attendance": {
     "title": "출석",
@@ -117,11 +124,16 @@
     "count": "출석"
   },
   "message": {
-    "no_items": "메시지가 없습니다"
+    "no_items": "메시지가 없습니다",
+    "noData": "메시지 데이터가 없습니다",
+    "noMessage": "메시지 정보가 없습니다"
   },
   "user": {
     "enroll_info_failed": "현재 수강이 없습니다.",
-    "remain_count": "{{count}}회 남음"
+    "remain_count": "{{count}}회 남음",
+    "trainer_label": "담당 강사:",
+    "no_trainer": "없음",
+    "rent_number": "{{number}}번"
   },
   "user_weight": {
     "weight": "몸무게",
@@ -140,11 +152,16 @@
       "underweight": "저체중",
       "overweight": "과체중",
       "obese": "비만"
-    }
+    },
+    "no_items": "몸무게 기록이 없습니다"
   },
   "user_height": {
     "height_unit": "cm",
-    "empty": "입력 안됨"
+    "empty": "입력 안됨",
+    "height": "키",
+    "required": "키 정보가 필요합니다",
+    "required_description": "몸무게 기록과 BMI 계산을 위해 키를 먼저 입력해주세요.",
+    "go_to_form": "키 입력하기"
   },
   "height": {
     "label": "키:",
@@ -177,5 +194,10 @@
   },
   "deadline": {
     "remaining": "종료일 ({{date}})까지 <1>{{days}}</1>일 남았습니다"
+  },
+  "errors": {
+    "error": "오류",
+    "fetchAttendancesFailed": "출석 정보를 불러오지 못했습니다.",
+    "fetchReservationsFailed": "PT 예약 정보를 불러오지 못했습니다."
   }
 }

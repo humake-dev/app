@@ -1,6 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BASE_URL } from '../../Config';
 
+export const AUTH_ERROR_MESSAGES = ['logout', 'Refresh token expired', 'No refresh token'];
+
+// 토큰 만료 등 로그아웃이 필요한 오류
+export const isAuthError = (error: any) =>
+  AUTH_ERROR_MESSAGES.includes(error?.message);
+
 export const authFetch = async (url: string, options: any = {}) => {
   let accessToken = await AsyncStorage.getItem("accessToken");
 
@@ -14,13 +20,15 @@ export const authFetch = async (url: string, options: any = {}) => {
 
   if (res.status !== 401) return res;
 
-try {
-  accessToken = await refreshAccessToken();
-} catch {
-  await AsyncStorage.multiRemove(["accessToken", "refreshToken"]);
-  throw new Error("logout");
-}
-  console.log("🟢 authFetch using accessToken:", accessToken);
+  try {
+    accessToken = await refreshAccessToken();
+  } catch (error: any) {
+    // 네트워크 오류는 로그아웃하지 않고 그대로 전달
+    if (!isAuthError(error)) throw error;
+    await AsyncStorage.multiRemove(["accessToken", "refreshToken"]);
+    throw new Error("logout");
+  }
+
   return fetch(`${BASE_URL}`+url, {
     ...options,
     headers: {
@@ -60,8 +68,33 @@ export const refreshAccessToken = async () => {
   return access_token;
 };
 
-export const fetchUser = async () => {
-  const response = await authFetch(`/user`, { method: "GET" });
-  if (!response.ok) throw new Error("유저 조회 실패");
-  return response.json();
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, url: string) {
+    super(`HTTP ${status}: ${url}`);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+/**
+ * JSON API 요청 (react-query queryFn / mutationFn 공통)
+ * 응답 본문이 없으면 null 반환
+ */
+export const apiRequest = async <T = any>(
+  url: string,
+  { method = 'GET', body }: { method?: string; body?: unknown } = {},
+): Promise<T> => {
+  const response = await authFetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, url);
+  }
+
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 };

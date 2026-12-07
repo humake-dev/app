@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React from 'react';
 import {
   Alert,
   View,
@@ -9,52 +9,27 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useFocusEffect } from '@react-navigation/native';
-import { authFetch } from './src/utils/api';
+import { useApiQuery } from './src/query/hooks';
+import { hideApiItem } from './src/query/queryClient';
+import { formatDate, formatDateRange } from './src/utils/helper';
 
 const StopScreen = ({ navigation }) => {
   const { t } = useTranslation();
-  const [stops, setStops] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useFocusEffect(
-  useCallback(() => {
-    // 화면이 포커스될 때마다 실행
-    fetchStops();
-  }, [])
-  );
+  // 신청/삭제 후에는 invalidate 로 자동 갱신
+  const stopsQuery = useApiQuery('/stops');
+  const stops = stopsQuery.data?.stop_list ?? [];
+  const loading = stopsQuery.isLoading;
 
   const handleDeleteStop = async (stopId) => {
     try {
-      const response = await authFetch(`/stops/hide/${stopId}`, {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
-        },
+      await hideApiItem({
+        listUrl: '/stops',
+        listKey: 'stop_list',
+        id: stopId,
+        hideUrl: `/stops/hide/${stopId}`,
       });
-      
-      if (response.ok) {
-        // Refresh the messages list after successful deletion
-        fetchStops();
-      }
     } catch (error) {
-      console.error('Error deleting counsel:', error);
-    }
-  };  
-
-  const fetchStops = async () => {
-    try {
-      const response = await authFetch(`/stops`, {
-        headers: { "Content-Type": "application/json" },
-      });
-  
-      const data = await response.json();
-      setStops(data.stop_list);
-      setLoading(false);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
+      console.error('Error deleting stop:', error);
     }
   };
 
@@ -95,10 +70,10 @@ const renderStopItem = ({ item }) => {
   <View style={styles.stopItem}>
     <TouchableOpacity onPress={handlePress} style={styles.stopInfo}>
       <Text style={styles.stopTitle}>
-        {item.stop_start_date} ~ {item.stop_end_date}
+        {formatDateRange(item.stop_start_date, item.stop_end_date)}
       </Text>
       <Text style={styles.stopCreatedAt}>
-        {new Date(item.created_at).toLocaleDateString()}
+        {formatDate(item.created_at)}
       </Text>
     </TouchableOpacity>
 

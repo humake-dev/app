@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -11,7 +12,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Picker } from '@react-native-picker/picker';
-import { authFetch } from "./src/utils/api";
+import { sendApi } from "./src/query/queryClient";
 
 const CounselFormScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -50,33 +51,33 @@ const handleSubmit = async () => {
   if (!validate()) return;
 
   try {
-    const response = await authFetch('/counsels', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    const { queued, data } = await sendApi({
+      url: '/counsels',
+      body: {
         title: title,
         question_course: selectedCourse,
         content: content,
-      }),
+      },
+      invalidate: ['/counsels'],
     });
 
-    if (response.ok) {
-      setContent('');
-      setSelectedCourse('default');
+    setContent('');
+    setSelectedCourse('default');
 
-const data = await response.json();
-
-navigation.navigate("Counsel", {
-  highlightId: data.id,
-});
-
-    } else {
-      throw new Error('Failed to submit form');
+    if (queued) {
+      // 확인 후 이동 (바로 이동하면 Android 에서 알림창이 닫힘)
+      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
+        { text: t('common.confirm'), onPress: () => navigation.navigate('Counsel') },
+      ]);
+      return;
     }
+
+    navigation.navigate("Counsel", {
+      highlightId: data?.id,
+    });
   } catch (error) {
     console.error('Error submitting form:', error);
+    Alert.alert(t('common.error'), t('common.tryAgain'));
   }
 };
 

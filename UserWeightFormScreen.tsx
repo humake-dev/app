@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -9,7 +10,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUser } from './src/contexts/UserContext';
-import { authFetch, fetchUser } from './src/utils/api';
+import { sendApi } from './src/query/queryClient';
 
 const UserWeightFormScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -83,23 +84,26 @@ const handleSubmit = async () => {
 
    console.log('SUBMIT CLICKED'); 
   try {
-    const response = await authFetch(`/user_weights`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ weight }),
+    const { queued } = await sendApi({
+      url: '/user_weights',
+      body: { weight },
+      invalidate: ['/user', '/user_weights'],
     });
 
-    if (response.ok) {
-      const userData = await fetchUser();
-      setUser(userData);
-      navigation.goBack();
-    } else {
-      throw new Error('Failed to submit form');
+    if (queued) {
+      // 오프라인: 화면에 먼저 반영, 연결되면 서버 전송 후 갱신
+      setUser({ ...user, user_weight: { ...(user?.user_weight ?? {}), weight } });
+      // 확인 후 뒤로 (바로 이동하면 Android 에서 알림창이 닫힘)
+      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
+        { text: t('common.confirm'), onPress: () => navigation.goBack() },
+      ]);
+      return;
     }
+
+    navigation.goBack();
   } catch (e) {
     console.error(e);
+    Alert.alert(t('common.error'), t('common.tryAgain'));
   }
 };
 
