@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, StyleSheet, Text, FlatList, TouchableOpacity,ActivityIndicator, Alert} from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Calendar, LocaleConfig } from 'react-native-calendars';
+import { Calendar } from 'react-native-calendars';
+import { useCalendarLocale } from './src/utils/calendarLocale';
 import { useApiQuery } from './src/query/hooks';
 import { formatSelectedDate } from './src/utils/helper';
 
@@ -51,20 +52,8 @@ const AttendanceScreen = ({ navigation }) => {
   }, [dayQuery.isError, dayQuery.data, t]);
   const [currentMonthName, setCurrentMonthName] = useState('');
 
-  useEffect(() => {
-    if (!i18n.isInitialized) return;
-
-    const lang = i18n.language; // 현재 언어
-    LocaleConfig.locales[lang] = {
-      monthNames: t('calendar.monthNames', { returnObjects: true }),
-      monthNamesShort: t('calendar.monthNamesShort', { returnObjects: true }),
-      dayNames: t('calendar.dayNames', { returnObjects: true }),
-      dayNamesShort: t('calendar.dayNamesShort', { returnObjects: true }),
-      today: t('calendar.today'),
-    };
-
-    LocaleConfig.defaultLocale = lang; 
-  }, [i18n.language, i18n.isInitialized]);
+  // 달력 언어 (렌더 전에 설정해야 첫 화면부터 현재 언어로 표시)
+  const calendarLang = useCalendarLocale();
   
 useEffect(() => {
   if (!i18n.isInitialized) return;
@@ -136,7 +125,8 @@ const renderAttendanceItem = ({ item }) => {
           <Text style={styles.statsValue}>{attendanceCount} {t('common.times')}</Text>
         </View>
       </View>
-      <Calendar 
+      <Calendar
+        key={calendarLang}
         onDayPress={onDayPress}
         markedDates={markedDates} 
         maxDate={formatDate(today)}

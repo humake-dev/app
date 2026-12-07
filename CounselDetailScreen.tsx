@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useCounsels } from './src/query/resources';
 import { useApiQuery } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
 import { formatDate } from './src/utils/helper';
@@ -19,9 +20,16 @@ const CounselDetailScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const route = useRoute();
   const counselId = route.params?.id;
+  const { counsels } = useCounsels();
+
+  // 목록에 있는 기본 정보 (상세 응답 전/오프라인일 때 표시)
+  const listItem = counsels.find((item: any) => String(item.id) === String(counselId));
+
   const counselQuery = useApiQuery(counselId ? `/counsels/${counselId}` : null);
-  const counsel = counselQuery.data ?? null;
-  const loading = counselQuery.isLoading;
+  const counsel = counselQuery.data
+    ? { ...listItem, ...counselQuery.data }
+    : listItem ?? null;
+  const loading = !counsel && counselQuery.isLoading;
 
   // 상담 ID가 없을 때
   if (!route.params?.id) {
@@ -113,12 +121,12 @@ const CounselDetailScreen = ({ navigation }) => {
       </Text>
 
       <Text style={styles.contentText}>
-        {counsel.content.content}
+        {counsel.content?.content}
       </Text>
     </View>
 
     {/* 답변 */}
-    {counsel.response && (
+    {counsel.response ? (
       <View style={styles.responseContainer}>
         <View style={styles.responseHeader}>
           <Ionicons name="chatbubble-ellipses" size={18} color="#2e7d32" />
@@ -133,7 +141,7 @@ const CounselDetailScreen = ({ navigation }) => {
           {formatDate(counsel.response.created_at)}
         </Text>
       </View>
-    )}
+    ) : null}
 
     <TouchableOpacity
       style={styles.backButton}

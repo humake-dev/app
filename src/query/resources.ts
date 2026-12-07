@@ -96,3 +96,33 @@ export const useTrainers = () => {
     refreshTrainers: refreshItems,
   };
 };
+
+/** 휴회 목록 — 상세는 StopDetailScreen 에서 `/stops/${id}` 조회 */
+export const useStops = () => {
+  const { items, total, loading, refreshing, fetchItems, refreshItems } =
+    useApiList('/stops', 'stop_list');
+
+  return {
+    stops: items,
+    total,
+    loading,
+    refreshing,
+    fetchStops: fetchItems,
+    refreshStops: refreshItems,
+  };
+};
+
+/** 상담 목록 — 상세는 CounselDetailScreen 에서 `/counsels/${id}` 조회 */
+export const useCounsels = () => {
+  const { items, total, loading, refreshing, fetchItems, refreshItems } =
+    useApiList('/counsels', 'counsel_list');
+
+  return {
+    counsels: items,
+    total,
+    loading,
+    refreshing,
+    fetchCounsels: fetchItems,
+    refreshCounsels: refreshItems,
+  };
+};

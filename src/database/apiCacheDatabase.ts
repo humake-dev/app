@@ -39,11 +39,9 @@ export const sqliteStorage = {
   setItem: async (key: string, value: string): Promise<void> => {
     const db = await ensureTable();
     await db.executeSql(
-      `INSERT INTO api_cache (key, data, updated_at)
-       VALUES (?, ?, ?)
-       ON CONFLICT(key) DO UPDATE SET
-         data = excluded.data,
-         updated_at = excluded.updated_at`,
+      // UPSERT(ON CONFLICT ... DO UPDATE)는 SQLite 3.24+ 전용 → Android 10 이하 기기 SQLite 에서 문법 에러
+      `INSERT OR REPLACE INTO api_cache (key, data, updated_at)
+       VALUES (?, ?, ?)`,
       [key, value, new Date().toISOString()],
     );
   },

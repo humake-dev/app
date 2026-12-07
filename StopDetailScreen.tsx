@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useStops } from './src/query/resources';
 import { useApiQuery } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
 import { formatDateRange } from './src/utils/helper';
@@ -19,9 +20,16 @@ const StopDetailScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const route = useRoute();
   const stopId = route.params?.id;
+  const { stops } = useStops();
+
+  // 목록에 있는 기본 정보 (상세 응답 전/오프라인일 때 표시)
+  const listItem = stops.find((item: any) => String(item.id) === String(stopId));
+
   const stopQuery = useApiQuery(stopId ? `/stops/${stopId}` : null);
-  const stop = stopQuery.data ?? null;
-  const loading = stopQuery.isLoading;
+  const stop = stopQuery.data
+    ? { ...listItem, ...stopQuery.data }
+    : listItem ?? null;
+  const loading = !stop && stopQuery.isLoading;
 
     // 상담 ID가 없을 때
     if (!route.params?.id) {

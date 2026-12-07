@@ -54,8 +54,8 @@ const UserWeightScreen = ({ navigation }) => {
   // 현재 앱 언어
   const locale = i18n.resolvedLanguage || i18n.language || 'en';
 
-  // 날짜 다국어 처리
-  const formatLocalizedDate = useCallback((input, type = 'day') => {
+  // 날짜 다국어 처리 (withYear=false 면 일간 날짜에서 연도 생략 — 차트 x축용)
+  const formatLocalizedDate = useCallback((input, type = 'day', withYear = true) => {
     if (!input) return '';
 
     const value = String(input);
@@ -96,7 +96,7 @@ const UserWeightScreen = ({ navigation }) => {
     }
 
     return new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
+      ...(withYear ? { year: 'numeric' } : {}),
       month: 'long',
       day: 'numeric',
     }).format(date);
@@ -136,7 +136,7 @@ const UserWeightScreen = ({ navigation }) => {
   // 차트 데이터
   const chartLabels = [...userWeights]
     .reverse()
-    .map(item => formatLocalizedDate(item.group_date, selectedType));
+    .map(item => formatLocalizedDate(item.group_date, selectedType, false));
 
   const chartData = [...userWeights]
     .reverse()
