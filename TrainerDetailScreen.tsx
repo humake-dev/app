@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
 import { useApiQuery } from './src/query/hooks';
-import { useTrainerContext } from './src/contexts/TrainerContext';
+import { useTrainers } from './src/query/resources';
 import TrainerImage from './src/components/TrainerImage';
 
 const TrainerDetailScreen = () => {
@@ -20,7 +20,7 @@ const TrainerDetailScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const trainerId = route.params?.id;
-  const { trainers } = useTrainerContext();
+  const { trainers } = useTrainers();
 
   // 상세가 아직 없으면 목록 데이터로 먼저 표시
   const listItem = trainers.find((item: any) => String(item.id) === String(trainerId));

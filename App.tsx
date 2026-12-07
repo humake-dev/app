@@ -52,15 +52,13 @@ import i18n from './i18n/i18n';
 import { useTranslation } from 'react-i18next'; 
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { UserProvider,useUser } from './src/contexts/UserContext';
-import { MessageProvider } from "./src/contexts/MessageContext";
-import { NoticeProvider } from "./src/contexts/NoticeContext";
-import { TrainerProvider } from "./src/contexts/TrainerContext";
 import BarcodeScreen from './BarcodeScreen';
 import QRScreen from './QRScreen';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import messaging from '@react-native-firebase/messaging';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import {
+  apiKey,
   clearQueryData,
   invalidateApi,
   persistOptions,
@@ -121,6 +119,14 @@ const {
   const { data: enrollInfo = {} } = useApiQuery('/enrolls', { enabled: isLoggedIn });
   const { data: reservationData } = useApiQuery(`/reservations?${thisMonthQuery}`, { enabled: isLoggedIn });
   const { data: entranceData } = useApiQuery(`/entrances?${thisMonthQuery}`, { enabled: isLoggedIn });
+
+  // 로그인 시 목록 미리 받아두기 (오프라인에서도 바로 표시)
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    ['/messages', '/notices', '/trainers'].forEach(url =>
+      queryClient.prefetchQuery({ queryKey: apiKey(url) }),
+    );
+  }, [isLoggedIn]);
 
   const reservationTotal = reservationData?.total ?? 0;
   const attendanceTotal = entranceData?.total ?? 0;
@@ -329,10 +335,7 @@ const handleLogout = async () => {
 
 return (
   <SafeAreaProvider>
-        <TrainerProvider>
           <StatusBar barStyle="dark-content" />
-          <MessageProvider>
-            <NoticeProvider>
 
           <NavigationContainer
             ref={(container) => {
@@ -938,9 +941,6 @@ return (
             )}
 
             </NavigationContainer>
-                      </NoticeProvider>
-          </MessageProvider>
-        </TrainerProvider>
         </SafeAreaProvider>
 );
 }

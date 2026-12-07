@@ -27,7 +27,7 @@ import { useApiQuery } from './src/query/hooks';
 import { diffDaysFromToday, formatDate } from './src/utils/helper';
 import { buildBlobImageUrl } from './src/utils/image';
 import i18n from './i18n/i18n';
-import { useMessageContext } from "./src/contexts/MessageContext";
+import { useMessages } from './src/query/resources';
 import Barcode from '@kichiyaki/react-native-barcode-generator';
 import QRCode from 'react-native-qrcode-svg';
 import { captureRef } from 'react-native-view-shot';
@@ -277,7 +277,7 @@ const mainImageGesture = Gesture.Pan()
 
 const FirstRoute = ({ navigation, t, user }) => {
 const [selectedCategory, setSelectedCategory] = useState(1);
-const { refreshMessages } = useMessageContext();
+const { refreshMessages } = useMessages();
 
 
 const prevCategoryRef = useRef(selectedCategory);

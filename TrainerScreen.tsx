@@ -9,7 +9,7 @@ import {
   StyleSheet
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useTrainerContext } from './src/contexts/TrainerContext';
+import { useTrainers } from './src/query/resources';
 import TrainerImage from './src/components/TrainerImage';
 
 const TrainerScreen = ({ navigation }) => {
@@ -19,7 +19,7 @@ const TrainerScreen = ({ navigation }) => {
     loading,
     refreshing,
     refreshTrainers,
-  } = useTrainerContext();
+  } = useTrainers();
 
   if (loading) {
     return (

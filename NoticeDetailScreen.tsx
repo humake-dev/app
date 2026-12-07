@@ -10,7 +10,7 @@ import {
 
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
-import { useNoticeContext } from './src/contexts/NoticeContext';
+import { useNotices } from './src/query/resources';
 import { useApiQuery } from './src/query/hooks';
 
 const NoticeDetailScreen = () => {
@@ -19,7 +19,7 @@ const NoticeDetailScreen = () => {
   const navigation = useNavigation();
   const noticeId = route.params?.id;
 
-  const { notices } = useNoticeContext();
+  const { notices } = useNotices();
 
   // 목록의 제목/날짜 + 상세 응답의 본문(content) 병합
   const listItem = notices.find((item: any) => String(item.id) === String(noticeId));

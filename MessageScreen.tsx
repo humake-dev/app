@@ -9,7 +9,7 @@ import {
   RefreshControl
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useMessageContext } from './src/contexts/MessageContext';
+import { useMessages } from './src/query/resources';
 import { formatDate } from './src/utils/helper';
 
 const MessageScreen = ({ navigation }) => {
@@ -22,7 +22,7 @@ const MessageScreen = ({ navigation }) => {
     refreshing,
     handleDeleteMessage,
     refreshMessages,
-  } = useMessageContext();
+  } = useMessages();
 
   if (loading) {
     return (

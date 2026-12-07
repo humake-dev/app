@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRoute } from '@react-navigation/native';
-import { useMessageContext } from './src/contexts/MessageContext';
+import { useMessages } from './src/query/resources';
 import { useApiQuery } from './src/query/hooks';
 import { sendApi } from './src/query/queryClient';
 import { formatDate } from './src/utils/helper';
@@ -19,7 +19,7 @@ const MessageDetailScreen = ({ navigation }) => {
   const route = useRoute();
   const messageId = route.params?.id;
 
-  const { messages } = useMessageContext();
+  const { messages } = useMessages();
 
   // 목록에 있는 기본 정보 (상세 응답 전/오프라인일 때 표시)
   const listItem = messages.find((item: any) => String(item.id) === String(messageId));

@@ -9,7 +9,7 @@ import {
   RefreshControl
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useNoticeContext } from './src/contexts/NoticeContext';
+import { useNotices } from './src/query/resources';
 
 const NoticeScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ const NoticeScreen = ({ navigation }) => {
     loading,
     refreshing,
     refreshNotices,
-  } = useNoticeContext();
+  } = useNotices();
 
   if (loading) {
     return (
