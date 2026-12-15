@@ -34,7 +34,8 @@
     "error": "Error",
     "tryAgain": "Please try again",
     "offline_title": "Offline",
-    "offline_queued": "You are offline. It will be sent automatically when you are back online."
+    "offline_queued": "You are offline. It will be sent automatically when you are back online.",
+    "offline_no_data": "You are offline. Unable to load data."
   },
   "trainer": {
     "no_items": "Trainer not found",

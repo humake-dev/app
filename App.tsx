@@ -123,7 +123,16 @@ const {
   // 로그인 시 목록 미리 받아두기 (오프라인에서도 바로 표시)
   useEffect(() => {
     if (!isLoggedIn) return;
-    ['/messages', '/notices', '/trainers'].forEach(url =>
+    [
+      '/messages',
+      '/notices',
+      '/trainers',
+      // 회원카드(UserScreen) — 캐시 키가 같아야 하므로 화면의 조회 URL 과 동일하게 유지
+      '/enrolls?primary_only=false&current_only=false',
+      '/rents',
+      '/stops',
+      '/counsels',
+    ].forEach(url =>
       queryClient.prefetchQuery({ queryKey: apiKey(url) }),
     );
   }, [isLoggedIn]);

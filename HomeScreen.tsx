@@ -267,6 +267,8 @@ const mainImageGesture = Gesture.Pan()
         <BannerAd
           unitId={ADMOB_BANNER_ID}
           size={BannerAdSize.BANNER}
+          onAdLoaded={() => console.log('[AdMob] banner loaded', ADMOB_BANNER_ID)}
+          onAdFailedToLoad={e => console.warn('[AdMob] banner failed', ADMOB_BANNER_ID, e)}
         />
       </View>
 </View>

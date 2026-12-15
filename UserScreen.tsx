@@ -5,7 +5,7 @@ import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import { useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
 import { useUser } from './src/contexts/UserContext';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { buildBlobImageUrl } from './src/utils/image';
 import { formatDateRange, isPastDate } from './src/utils/helper';
 import { uploadProfileImageFlow } from './src/utils/profileImageUploader';
@@ -43,6 +43,7 @@ const UserScreen = () => {
   const enrollQuery = useApiQuery('/enrolls?primary_only=false&current_only=false');
   const data = enrollQuery.data?.enroll_list ?? [];
   const loading = enrollQuery.isLoading;
+  const offlineNoData = useOfflineNoData(enrollQuery);
 
 const renderEnrollItem = ({ item }) => {
   const isQuantityType = item.lesson_type === 4;
@@ -81,7 +82,7 @@ const renderEnrollItem = ({ item }) => {
           keyExtractor={item => item.id}
           ListEmptyComponent={() => (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>{t('common.no_enroll')}</Text>
+              <Text style={styles.emptyText}>{t(offlineNoData ? 'common.offline_no_data' : 'common.no_enroll')}</Text>
             </View>
           )}
           ListHeaderComponent={() => (
@@ -101,6 +102,7 @@ const renderEnrollItem = ({ item }) => {
   const rentQuery = useApiQuery('/rents');
   const data = rentQuery.data?.rent_list ?? [];
   const loading = rentQuery.isLoading;
+  const offlineNoData = useOfflineNoData(rentQuery);
 
   const renderRentItem = ({ item }) => {
       return (
@@ -125,7 +127,7 @@ const renderEnrollItem = ({ item }) => {
           keyExtractor={item => item.id}
           ListEmptyComponent={() => (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>{t('common.no_rent')}</Text>
+              <Text style={styles.emptyText}>{t(offlineNoData ? 'common.offline_no_data' : 'common.no_rent')}</Text>
             </View>
           )}
           ListHeaderComponent={() => (

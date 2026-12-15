@@ -9,7 +9,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
 import { formatDate, formatDateRange } from './src/utils/helper';
 
@@ -19,6 +19,7 @@ const StopScreen = ({ navigation }) => {
   const stopsQuery = useApiQuery('/stops');
   const stops = stopsQuery.data?.stop_list ?? [];
   const loading = stopsQuery.isLoading;
+  const offlineNoData = useOfflineNoData(stopsQuery);
 
   const handleDeleteStop = async (stopId) => {
     try {
@@ -117,6 +118,11 @@ const renderStopItem = ({ item }) => {
         renderItem={renderStopItem}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.stopList}
+        ListEmptyComponent={
+          offlineNoData ? (
+            <Text style={styles.offlineText}>{t('common.offline_no_data')}</Text>
+          ) : null
+        }
         style={{ flexGrow: 1 }} 
       />
       <TouchableOpacity 
@@ -146,6 +152,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#fff',
     marginBottom: 8,
+  },
+  offlineText: {
+    textAlign: 'center',
+    color: '#888',
+    marginTop: 30,
+    fontSize: 16,
   },
   stopList: {
     padding: 8,

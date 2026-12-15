@@ -9,7 +9,7 @@ import {
   Animated
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
 import { formatDate } from './src/utils/helper';
 
@@ -20,6 +20,7 @@ const CounselScreen = ({ navigation }) => {
   const counsels = counselsQuery.data?.counsel_list ?? [];
   const total = counselsQuery.data?.total ?? 0;
   const loading = counselsQuery.isLoading;
+  const offlineNoData = useOfflineNoData(counselsQuery);
 const [highlightId, setHighlightId] = useState(null);
 
 const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -97,7 +98,7 @@ const flatListRef = useRef(null);
   if (total === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>{t('counsel.no_items')}</Text>
+        <Text style={styles.emptyText}>{t(offlineNoData ? 'common.offline_no_data' : 'counsel.no_items')}</Text>
         <TouchableOpacity 
           style={styles.emptyButton}
           onPress={() => navigation.navigate('CounselForm')}
