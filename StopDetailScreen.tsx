@@ -12,8 +12,9 @@ import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useStops } from './src/query/resources';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
+import { ensureOnline } from './src/utils/offline';
 import { formatDateRange } from './src/utils/helper';
 
 const StopDetailScreen = ({ navigation }) => {
@@ -30,6 +31,7 @@ const StopDetailScreen = ({ navigation }) => {
     ? { ...listItem, ...stopQuery.data }
     : listItem ?? null;
   const loading = !stop && stopQuery.isLoading;
+  const offlineNoData = useOfflineNoData(stopQuery);
 
     // 상담 ID가 없을 때
     if (!route.params?.id) {
@@ -46,6 +48,8 @@ const StopDetailScreen = ({ navigation }) => {
 
 
 const showConfirm = () => {
+    if (!ensureOnline()) return;
+
   Alert.alert(
     t('common.deleteConfirmTitle'),
     t('common.deleteConfirmMessage'),
@@ -95,7 +99,7 @@ const showConfirm = () => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
-        <Text style={styles.errorMessage}>{t('stop.noData')}</Text>
+        <Text style={styles.errorMessage}>{t(offlineNoData ? 'common.offline_no_data' : 'stop.noData')}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.buttonText}>{t('common.backToList')}</Text>
         </TouchableOpacity>
@@ -122,7 +126,7 @@ const showConfirm = () => {
             <Text>{t('stop.stopPeriod')}</Text>
             <Text style={styles.title}>{formatDateRange(stop.stop_start_date, stop.stop_end_date)}</Text>
             <Text>{t('stop.content')}</Text>
-            <Text style={styles.contentText}>{stop.description}</Text>
+            <Text style={styles.contentText}>{stop.description ?? (offlineNoData ? t('common.offline_no_data') : null)}</Text>
           </View>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <View style={styles.buttonContent}>

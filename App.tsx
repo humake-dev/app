@@ -58,14 +58,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import messaging from '@react-native-firebase/messaging';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import {
-  apiKey,
   clearQueryData,
   invalidateApi,
   persistOptions,
   queryClient,
   sendApi,
 } from './src/query/queryClient';
-import { useApiQuery } from './src/query/hooks';
+import {
+  useEnrolls,
+  useEntrances,
+  useReservations,
+} from './src/query/resources';
+import { useIsOnline } from './src/query/hooks';
+import { prefetchForOffline } from './src/query/prefetch';
 import { initializeProfileDatabaseWithSeed } from './src/database/profileDatabse';
 import ProfileScreen from './Profile';
 
@@ -76,7 +81,7 @@ const App = () => {
         client={queryClient}
         persistOptions={persistOptions}
         onSuccess={() => {
-          // 오프라인 동안 쌓인 저장 요청 전송 후 화면 데이터 갱신
+          // 이전 버전에서 오프라인 동안 쌓인 저장 요청 전송 후 화면 데이터 갱신
           queryClient.resumePausedMutations().then(() => invalidateApi('/'));
         }}
       >
@@ -90,8 +95,10 @@ const App = () => {
   );
 };
 
+// 컴포넌트 안에서 만들면 리렌더마다 모든 화면이 새로 마운트되어 입력 내용이 사라짐
+const Stack = createStackNavigator();
+
 const AppContent = () => {
-  const Stack = createStackNavigator();
   const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -114,80 +121,74 @@ const {
 
   // 홈 화면 요약 정보 (이번 달 출석/PT, 수강)
   const now = new Date();
-  const thisMonthQuery = `year=${now.getFullYear()}&month=${now.getMonth() + 1}`;
+  const thisMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
 
-  const { data: enrollInfo = {} } = useApiQuery('/enrolls', { enabled: isLoggedIn });
-  const { data: reservationData } = useApiQuery(`/reservations?${thisMonthQuery}`, { enabled: isLoggedIn });
-  const { data: entranceData } = useApiQuery(`/entrances?${thisMonthQuery}`, { enabled: isLoggedIn });
+  const { enrolls, total: enrollTotal } = useEnrolls();
+  const enrollInfo = { total: enrollTotal, enroll_list: enrolls };
+  const { total: reservationTotal } = useReservations(thisMonth);
+  const { total: attendanceTotal } = useEntrances(thisMonth);
 
-  // 로그인 시 목록 미리 받아두기 (오프라인에서도 바로 표시)
+  const isOnline = useIsOnline();
+
+  // 오프라인에서 볼 데이터 미리 받아두기 (로그인/재연결 시)
+  const userRef = useRef(user);
+  userRef.current = user;
   useEffect(() => {
-    if (!isLoggedIn) return;
-    [
-      '/messages',
-      '/notices',
-      '/trainers',
-      // 회원카드(UserScreen) — 캐시 키가 같아야 하므로 화면의 조회 URL 과 동일하게 유지
-      '/enrolls?primary_only=false&current_only=false',
-      '/rents',
-      '/stops',
-      '/counsels',
-    ].forEach(url =>
-      queryClient.prefetchQuery({ queryKey: apiKey(url) }),
+    if (!isLoggedIn || !isOnline) return;
+    let cancelled = false;
+    prefetchForOffline(userRef.current, () => cancelled).catch(error =>
+      console.log('Prefetch error:', error),
     );
-  }, [isLoggedIn]);
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggedIn, isOnline]);
 
-  const reservationTotal = reservationData?.total ?? 0;
-  const attendanceTotal = entranceData?.total ?? 0;
   const [fcmToken, setFcmToken] = useState(null);
-//
+
+// 푸시 수신 리스너 (연결 상태와 관계없이 등록)
 useEffect(() => {
-  let unsubscribeTokenRefresh;
+  // ✅ 포그라운드 메시지
+  const unsubscribeMessage = messaging().onMessage(async remoteMessage => {
+    Alert.alert(
+      remoteMessage.notification?.title ?? '',
+      remoteMessage.notification?.body ?? ''
+    );
+  });
+
+  // ✅ 토큰 갱신 리스너
+  const unsubscribeTokenRefresh = messaging().onTokenRefresh(token => {
+    setFcmToken(token);
+  });
+
+  return () => {
+    unsubscribeMessage();
+    unsubscribeTokenRefresh();
+  };
+}, []);
+
+// 1️⃣ 푸시 권한 + 토큰 획득 (오프라인으로 시작했으면 연결된 뒤 다시 시도)
+useEffect(() => {
+  if (!isOnline || fcmToken) return;
 
   const initFCM = async () => {
     try {
       // ✅ iOS 전용 (필수)
       if (Platform.OS === 'ios') {
         await messaging().registerDeviceForRemoteMessages();
-        await messaging().requestPermission();
       }
 
-      // ✅ Android 13+ 권한
-      if (Platform.OS === 'android') {
-        await messaging().requestPermission();
-      }
+      // ✅ iOS / Android 13+ 권한
+      await messaging().requestPermission();
 
-      // ✅ 토큰 획득
-      const token = await messaging().getToken();
-      setFcmToken(token);
-
-      // ✅ 포그라운드 메시지
-      messaging().onMessage(async remoteMessage => {
-        Alert.alert(
-          remoteMessage.notification?.title ?? '',
-          remoteMessage.notification?.body ?? ''
-        );
-      });
-
-      // ✅ 토큰 갱신 리스너
-      unsubscribeTokenRefresh = messaging().onTokenRefresh(token => {
-        setFcmToken(token);
-      });
-
+      setFcmToken(await messaging().getToken());
     } catch (e) {
       console.log('FCM INIT ERROR:', e);
     }
   };
 
   initFCM();
-
-
-  return () => {
-    if (unsubscribeTokenRefresh) {
-      unsubscribeTokenRefresh();
-    }
-  };
-}, []);
+}, [isOnline, fcmToken]);
 
 useEffect(() => {
   const initializeApp = async () => {
@@ -207,16 +208,23 @@ useEffect(() => {
 //
 // 2️⃣ 로그인 + 토큰 둘 다 준비되면 서버 전송
 //
+const sentTokenRef = useRef(null);
+
 useEffect(() => {
-  if (!isLoggedIn || !fcmToken) return;
+  if (!isLoggedIn) {
+    sentTokenRef.current = null; // 다시 로그인하면 새로 등록
+    return;
+  }
+  // 오프라인이면 연결된 뒤 전송
+  if (!fcmToken || !isOnline || sentTokenRef.current === fcmToken) return;
 
   const sendToken = async () => {
     try {
-      // 오프라인이면 대기 후 연결되면 전송
       await sendApi({
         url: '/user-devices',
         body: { token: fcmToken, os: Platform.OS },
       });
+      sentTokenRef.current = fcmToken;
     } catch (e) {
       console.log('FCM SEND ERROR:', e);
     }
@@ -224,7 +232,7 @@ useEffect(() => {
 
   sendToken();
 
-}, [isLoggedIn, fcmToken]);
+}, [isLoggedIn, fcmToken, isOnline]);
 
 
 

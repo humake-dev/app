@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BASE_URL } from './Config';
 import UserContext from './src/contexts/UserContext';
+import { ensureOnline } from './src/utils/offline';
 
 // ============================================================
 // LoginScreen
@@ -97,6 +98,7 @@ const LoginScreen = () => {
       }
 
       if (!valid) return;
+      if (!ensureOnline()) return;
 
 
       const body =

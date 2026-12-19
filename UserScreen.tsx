@@ -5,7 +5,8 @@ import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import { useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
 import { useUser } from './src/contexts/UserContext';
-import { useApiQuery, useOfflineNoData } from './src/query/hooks';
+import { useEnrolls, useRents } from './src/query/resources';
+import RemoteImage from './src/components/RemoteImage';
 import { buildBlobImageUrl } from './src/utils/image';
 import { formatDateRange, isPastDate } from './src/utils/helper';
 import { uploadProfileImageFlow } from './src/utils/profileImageUploader';
@@ -40,10 +41,7 @@ const UserScreen = () => {
   
   const FirstRoute = ({navigation, t, user}) => {
 
-  const enrollQuery = useApiQuery('/enrolls?primary_only=false&current_only=false');
-  const data = enrollQuery.data?.enroll_list ?? [];
-  const loading = enrollQuery.isLoading;
-  const offlineNoData = useOfflineNoData(enrollQuery);
+  const { enrolls: data, loading, offlineNoData } = useEnrolls({ all: true });
 
 const renderEnrollItem = ({ item }) => {
   const isQuantityType = item.lesson_type === 4;
@@ -99,10 +97,7 @@ const renderEnrollItem = ({ item }) => {
 };
 
   const SecondRoute = ({navigation, t, user}) => {
-  const rentQuery = useApiQuery('/rents');
-  const data = rentQuery.data?.rent_list ?? [];
-  const loading = rentQuery.isLoading;
-  const offlineNoData = useOfflineNoData(rentQuery);
+  const { rents: data, loading, offlineNoData } = useRents();
 
   const renderRentItem = ({ item }) => {
       return (
@@ -156,13 +151,7 @@ const renderEnrollItem = ({ item }) => {
 <TouchableOpacity activeOpacity={0.8}>
 {userImageUrl ? (
 <Lightbox activeProps={{ style: styles.fullScreenImage }}>
-<Image
-source={{
-uri: userImageUrl,
-}}
-style={styles.memberImage}
-resizeMode="cover"
-/>
+<RemoteImage uri={userImageUrl} style={styles.memberImage} />
 </Lightbox>
 ) : (
 <Image

@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute } from '@react-navigation/native';
 import { useMessages } from './src/query/resources';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useIsOnline, useOfflineNoData } from './src/query/hooks';
 import { sendApi } from './src/query/queryClient';
 import { formatDate } from './src/utils/helper';
 
@@ -30,14 +30,16 @@ const MessageDetailScreen = ({ navigation }) => {
     ? { ...listItem, ...detailQuery.data }
     : listItem ?? null;
   const loading = !message && detailQuery.isLoading;
+  const offlineNoData = useOfflineNoData(detailQuery);
 
-  // 읽음 처리 (오프라인이면 연결 후 전송)
+  // 읽음 처리 (오프라인이면 건너뛰고, 화면을 보는 중 연결되면 전송)
+  const isOnline = useIsOnline();
   useEffect(() => {
-    if (!messageId) return;
+    if (!messageId || !isOnline) return;
     sendApi({ url: `/messages/read/${messageId}` }).catch(error =>
       console.error('Error marking message read:', error),
     );
-  }, [messageId]);
+  }, [messageId, isOnline]);
 
   // 메시지 ID가 없을 때
   if (!messageId) {
@@ -69,7 +71,7 @@ const MessageDetailScreen = ({ navigation }) => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
-        <Text style={styles.errorMessage}>{t('message.noData')}</Text>
+        <Text style={styles.errorMessage}>{t(offlineNoData ? 'common.offline_no_data' : 'message.noData')}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.buttonText}>{t('common.backToList')}</Text>
         </TouchableOpacity>
@@ -86,7 +88,7 @@ const MessageDetailScreen = ({ navigation }) => {
               {formatDate(message.created_at)}
             </Text>
             <Text style={styles.title}>{message.title}</Text>
-            <Text style={styles.contentText}>{message.content}</Text>
+            <Text style={styles.contentText}>{message.content ?? (offlineNoData ? t('common.offline_no_data') : null)}</Text>
           </View>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <View style={styles.buttonContent}>

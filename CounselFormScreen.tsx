@@ -13,9 +13,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Picker } from '@react-native-picker/picker';
 import { sendApi } from "./src/query/queryClient";
+import { ensureOnline, useOnlineOnlyForm } from "./src/utils/offline";
 
 const CounselFormScreen = ({ navigation }) => {
   const { t } = useTranslation();
+  useOnlineOnlyForm(navigation);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [selectedCourse, setSelectedCourse] = useState('default');
@@ -50,8 +52,10 @@ const validate = () => {
 const handleSubmit = async () => {
   if (!validate()) return;
 
+  if (!ensureOnline()) return;
+
   try {
-    const { queued, data } = await sendApi({
+    const data = await sendApi({
       url: '/counsels',
       body: {
         title: title,
@@ -63,14 +67,6 @@ const handleSubmit = async () => {
 
     setContent('');
     setSelectedCourse('default');
-
-    if (queued) {
-      // 확인 후 이동 (바로 이동하면 Android 에서 알림창이 닫힘)
-      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
-        { text: t('common.confirm'), onPress: () => navigation.navigate('Counsel') },
-      ]);
-      return;
-    }
 
     navigation.navigate("Counsel", {
       highlightId: data?.id,

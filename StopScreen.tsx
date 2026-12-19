@@ -9,17 +9,15 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useApiQuery, useOfflineNoData } from './src/query/hooks';
+import { useStops } from './src/query/resources';
 import { hideApiItem } from './src/query/queryClient';
+import { ensureOnline } from './src/utils/offline';
 import { formatDate, formatDateRange } from './src/utils/helper';
 
 const StopScreen = ({ navigation }) => {
   const { t } = useTranslation();
   // 신청/삭제 후에는 invalidate 로 자동 갱신
-  const stopsQuery = useApiQuery('/stops');
-  const stops = stopsQuery.data?.stop_list ?? [];
-  const loading = stopsQuery.isLoading;
-  const offlineNoData = useOfflineNoData(stopsQuery);
+  const { stops, loading, offlineNoData } = useStops();
 
   const handleDeleteStop = async (stopId) => {
     try {
@@ -35,6 +33,8 @@ const StopScreen = ({ navigation }) => {
   };
 
   const showConfirm =(stopId) => {
+    if (!ensureOnline()) return;
+
     Alert.alert(
       t('common.deleteConfirmTitle'),
       t('common.deleteConfirmMessage'),

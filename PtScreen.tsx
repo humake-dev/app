@@ -3,7 +3,7 @@ import { View, StyleSheet, Text, FlatList, TouchableOpacity,ActivityIndicator, A
 import { useTranslation } from 'react-i18next';
 import { Calendar } from 'react-native-calendars';
 import { useCalendarLocale } from './src/utils/calendarLocale';
-import { useApiQuery } from './src/query/hooks';
+import { useReservations } from './src/query/resources';
 import { formatSelectedDate } from './src/utils/helper';
 
 const convertTime = (dateStr) => {
@@ -26,41 +26,48 @@ const PtScreen = ({ navigation }) => {
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
   // 월별 PT 예약 (횟수 + 달력 표시)
-  const monthQuery = useApiQuery(`/reservations?month=${selectedMonth}&year=${selectedYear}`);
-  const ptCount = monthQuery.data?.total ?? 0;
+  const { reservations: monthReservations, total: ptCount } = useReservations({
+    year: selectedYear,
+    month: selectedMonth,
+  });
 
   const markedDates = useMemo(() => {
     const marks = {};
-    (monthQuery.data?.reservation_list ?? []).forEach(item => {
+    monthReservations.forEach(item => {
       if (item.start_time) {
         marks[item.start_time.split('T')[0]] = { marked: true, dotColor: 'red' };
       }
     });
     return marks;
-  }, [monthQuery.data]);
+  }, [monthReservations]);
 
   // 선택한 날짜의 PT 일정
   const [selYear, selMonth, selDay] = selectedDate ? selectedDate.split('-').map(Number) : [];
-  const dayQuery = useApiQuery(
-    selectedDate ? `/reservations?month=${selMonth}&year=${selYear}&day=${selDay}` : null,
+  const {
+    reservations: dayReservations,
+    loading: dayLoading,
+    offlineNoData,
+    failed,
+  } = useReservations(
+    selectedDate ? { year: selYear, month: selMonth, day: selDay } : null,
   );
   const ptSchedules = useMemo(
     () =>
-      (dayQuery.data?.reservation_list ?? []).map(item => ({
+      dayReservations.map(item => ({
         id: item.id.toString(),
         start_time: convertTime(item.start_time),
         trainer_name: item.trainer_name,
         complete: item.complete,
       })),
-    [dayQuery.data],
+    [dayReservations],
   );
-  const loading = !selectedDate || dayQuery.isLoading;
+  const loading = !selectedDate || dayLoading;
 
   useEffect(() => {
-    if (dayQuery.isError && !dayQuery.data) {
+    if (failed) {
       Alert.alert(t('errors.error'), t('errors.fetchReservationsFailed'));
     }
-  }, [dayQuery.isError, dayQuery.data, t]);
+  }, [failed, t]);
   const [currentMonthName, setCurrentMonthName] = useState('');
 
   // 달력 언어 (렌더 전에 설정해야 첫 화면부터 현재 언어로 표시)
@@ -241,7 +248,7 @@ const statusTextMap: Record<string, string> = {
           style={styles.scheduleList}
           ListEmptyComponent={() => (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>예약된 PT가 없습니다.</Text>
+              <Text style={styles.emptyText}>{offlineNoData ? t('common.offline_no_data') : '예약된 PT가 없습니다.'}</Text>
             </View>
           )}
           ListHeaderComponent={() => (

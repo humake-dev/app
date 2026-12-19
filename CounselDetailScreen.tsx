@@ -12,8 +12,9 @@ import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useCounsels } from './src/query/resources';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { hideApiItem } from './src/query/queryClient';
+import { ensureOnline } from './src/utils/offline';
 import { formatDate } from './src/utils/helper';
 
 const CounselDetailScreen = ({ navigation }) => {
@@ -30,6 +31,7 @@ const CounselDetailScreen = ({ navigation }) => {
     ? { ...listItem, ...counselQuery.data }
     : listItem ?? null;
   const loading = !counsel && counselQuery.isLoading;
+  const offlineNoData = useOfflineNoData(counselQuery);
 
   // 상담 ID가 없을 때
   if (!route.params?.id) {
@@ -47,6 +49,8 @@ const CounselDetailScreen = ({ navigation }) => {
 
 
   const showConfirm = () => {
+    if (!ensureOnline()) return;
+
   Alert.alert(
     '삭제 확인',
     '정말로 삭제하시겠습니까?',
@@ -92,7 +96,7 @@ const CounselDetailScreen = ({ navigation }) => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
-        <Text style={styles.errorMessage}>{t('counsel.noData')}</Text>
+        <Text style={styles.errorMessage}>{t(offlineNoData ? 'common.offline_no_data' : 'counsel.noData')}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.buttonText}>{t('common.backToList')}</Text>
         </TouchableOpacity>
@@ -121,7 +125,7 @@ const CounselDetailScreen = ({ navigation }) => {
       </Text>
 
       <Text style={styles.contentText}>
-        {counsel.content?.content}
+        {counsel.content?.content ?? (offlineNoData ? t('common.offline_no_data') : null)}
       </Text>
     </View>
 

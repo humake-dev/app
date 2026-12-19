@@ -11,10 +11,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useUser } from './src/contexts/UserContext';
 import { sendApi } from './src/query/queryClient';
+import { ensureOnline, useOnlineOnlyForm } from './src/utils/offline';
 
 const UserWeightFormScreen = ({ navigation }) => {
   const { t } = useTranslation();
-  const { user, setUser } = useUser();
+  useOnlineOnlyForm(navigation);
+  const { user } = useUser();
   
   const defaultWeight =
     user?.user_weight?.weight != null
@@ -83,22 +85,14 @@ const handleSubmit = async () => {
   }
 
    console.log('SUBMIT CLICKED'); 
+  if (!ensureOnline()) return;
+
   try {
-    const { queued } = await sendApi({
+    await sendApi({
       url: '/user_weights',
       body: { weight },
       invalidate: ['/user', '/user_weights'],
     });
-
-    if (queued) {
-      // 오프라인: 화면에 먼저 반영, 연결되면 서버 전송 후 갱신
-      setUser({ ...user, user_weight: { ...(user?.user_weight ?? {}), weight } });
-      // 확인 후 뒤로 (바로 이동하면 Android 에서 알림창이 닫힘)
-      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
-        { text: t('common.confirm'), onPress: () => navigation.goBack() },
-      ]);
-      return;
-    }
 
     navigation.goBack();
   } catch (e) {

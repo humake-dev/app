@@ -10,11 +10,13 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { sendApi } from "./src/query/queryClient";
+import { ensureOnline, useOnlineOnlyForm } from "./src/utils/offline";
 import { formatDate as formatDisplayDate } from './src/utils/helper';
 import DatePickerModal from "./DatePickerModal";
 
 const StopFormScreen = ({ navigation }) => {
   const { t } = useTranslation();
+  useOnlineOnlyForm(navigation);
 
   // 오늘 자정 기준
   const today = new Date();
@@ -65,8 +67,10 @@ const StopFormScreen = ({ navigation }) => {
   const handleSubmit = async () => {
     if (!validate()) return;
 
+    if (!ensureOnline()) return;
+
     try {
-      const { queued } = await sendApi({
+      await sendApi({
         url: '/stops',
         body: {
           stop_start_date: formatDate(startDate),
@@ -75,14 +79,6 @@ const StopFormScreen = ({ navigation }) => {
         },
         invalidate: ['/stops'],
       });
-
-      if (queued) {
-        // 확인 후 뒤로 (바로 이동하면 Android 에서 알림창이 닫힘)
-      Alert.alert(t('common.offline_title'), t('common.offline_queued'), [
-        { text: t('common.confirm'), onPress: () => navigation.goBack() },
-      ]);
-      return;
-      }
 
       navigation.goBack();
     } catch (error) {

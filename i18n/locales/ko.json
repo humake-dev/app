@@ -34,7 +34,7 @@
     "error": "오류",
     "tryAgain": "다시 시도해주세요",
     "offline_title": "오프라인",
-    "offline_queued": "오프라인 상태입니다. 네트워크에 연결되면 자동으로 전송됩니다.",
+    "offline_unavailable": "오프라인에서는 이용할 수 없습니다. 네트워크 연결 후 다시 시도해주세요.",
     "offline_no_data": "오프라인이라 불러올 수 없습니다."
   },
   "trainer": {

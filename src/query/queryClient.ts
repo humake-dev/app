@@ -96,7 +96,7 @@ export const queryClient = new QueryClient({
       queryFn: ({ queryKey }) => apiRequest(keyToUrl(queryKey)),
     },
     mutations: {
-      // 오프라인이면 대기(paused) → 온라인 복구 시 자동 전송
+      // 새 요청은 sendApi 가 오프라인이면 막음. 이전 버전에서 대기 중이던 요청 전송용
       networkMode: 'online',
     },
   },
@@ -194,26 +194,28 @@ export const invalidateApi = (...urls: string[]) =>
     urls.map(url => queryClient.invalidateQueries({ queryKey: apiKey(url) })),
   );
 
-/**
- * 저장 요청 전송
- * - 온라인: 응답까지 기다림 (실패 시 throw)
- * - 오프라인: 대기열에 넣고 바로 반환 { queued: true } → 온라인 복구 시 자동 전송
- */
-export const sendApi = async <T = any>(
-  variables: ApiMutationVariables,
-): Promise<{ queued: boolean; data?: T }> => {
-  const mutation = queryClient
-    .getMutationCache()
-    .build(queryClient, { mutationKey: API_MUTATION_KEY });
-
-  const promise = mutation.execute(variables) as Promise<T>;
-
-  if (!onlineManager.isOnline()) {
-    promise.catch(error => console.error('Queued request failed:', variables.url, error));
-    return { queued: true };
+export class OfflineError extends Error {
+  constructor() {
+    super('offline');
+    this.name = 'OfflineError';
   }
+}
 
-  return { queued: false, data: await promise };
+/**
+ * 저장 요청 전송 (응답까지 기다림, 실패 시 throw)
+ * 오프라인이면 대기열에 넣지 않고 OfflineError
+ * — 대기 요청은 재전송이 한 번 실패하면 유실되므로 막아둠
+ */
+export const sendApi = async <T = any>(variables: ApiMutationVariables): Promise<T> => {
+  if (!onlineManager.isOnline()) throw new OfflineError();
+
+  const mutation = queryClient.getMutationCache().build(queryClient, {
+    mutationKey: API_MUTATION_KEY,
+    // 전송 직전에 끊겨도 대기(paused)하지 않고 바로 실패
+    networkMode: 'always',
+  });
+
+  return (await mutation.execute(variables)) as T;
 };
 
 /**
@@ -231,8 +233,8 @@ export const clearQueryData = async () => {
 
 /**
  * 목록에서 항목 숨김(삭제) 공통 처리
- * - 목록 캐시에서 즉시 제거 (오프라인에서도 바로 반영)
- * - 서버 요청 전송 (오프라인이면 대기 후 전송), 성공 시 목록 갱신
+ * - 오프라인이면 목록을 건드리지 않고 OfflineError
+ * - 목록 캐시에서 즉시 제거 후 서버 요청 전송, 성공 시 목록 갱신
  * - 온라인 요청 실패 시 목록을 서버 기준으로 되돌림
  */
 export const hideApiItem = async ({
@@ -246,6 +248,8 @@ export const hideApiItem = async ({
   id: string | number;
   hideUrl: string;
 }) => {
+  if (!onlineManager.isOnline()) throw new OfflineError();
+
   setApiData(listUrl, (old: any) =>
     old
       ? {

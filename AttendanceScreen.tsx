@@ -3,7 +3,7 @@ import { View, StyleSheet, Text, FlatList, TouchableOpacity,ActivityIndicator, A
 import { useTranslation } from 'react-i18next';
 import { Calendar } from 'react-native-calendars';
 import { useCalendarLocale } from './src/utils/calendarLocale';
-import { useApiQuery } from './src/query/hooks';
+import { useEntrances } from './src/query/resources';
 import { formatSelectedDate } from './src/utils/helper';
 
 const AttendanceScreen = ({ navigation }) => {
@@ -17,39 +17,46 @@ const AttendanceScreen = ({ navigation }) => {
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
   // 월별 출석 (횟수 + 달력 표시)
-  const monthQuery = useApiQuery(`/entrances?month=${selectedMonth}&year=${selectedYear}`);
-  const attendanceCount = monthQuery.data?.total ?? 0;
+  const { entrances: monthEntrances, total: attendanceCount } = useEntrances({
+    year: selectedYear,
+    month: selectedMonth,
+  });
 
   const markedDates = useMemo(() => {
     const marks = {};
-    (monthQuery.data?.entrance_list ?? []).forEach(item => {
+    monthEntrances.forEach(item => {
       if (item.in_time) {
         marks[item.in_time.split('T')[0]] = { marked: true, dotColor: '#FF69B4' };
       }
     });
     return marks;
-  }, [monthQuery.data]);
+  }, [monthEntrances]);
 
   // 선택한 날짜의 출석 목록
   const [selYear, selMonth, selDay] = selectedDate ? selectedDate.split('-').map(Number) : [];
-  const dayQuery = useApiQuery(
-    selectedDate ? `/entrances?month=${selMonth}&year=${selYear}&day=${selDay}` : null,
+  const {
+    entrances: dayEntrances,
+    loading: dayLoading,
+    offlineNoData,
+    failed,
+  } = useEntrances(
+    selectedDate ? { year: selYear, month: selMonth, day: selDay } : null,
   );
   const attendances = useMemo(
     () =>
-      (dayQuery.data?.entrance_list ?? []).map(item => ({
+      dayEntrances.map(item => ({
         id: item.id.toString(),
         in_time: item.in_time, // 원본 문자열
       })),
-    [dayQuery.data],
+    [dayEntrances],
   );
-  const loading = !selectedDate || dayQuery.isLoading;
+  const loading = !selectedDate || dayLoading;
 
   useEffect(() => {
-    if (dayQuery.isError && !dayQuery.data) {
+    if (failed) {
       Alert.alert(t('errors.error'), t('errors.fetchAttendancesFailed'));
     }
-  }, [dayQuery.isError, dayQuery.data, t]);
+  }, [failed, t]);
   const [currentMonthName, setCurrentMonthName] = useState('');
 
   // 달력 언어 (렌더 전에 설정해야 첫 화면부터 현재 언어로 표시)
@@ -211,7 +218,7 @@ dayComponent={({ date, state }) => {
     style={styles.scheduleList}
     ListEmptyComponent={() => (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>출석한 시간이 없습니다.</Text>
+        <Text style={styles.emptyText}>{offlineNoData ? t('common.offline_no_data') : '출석한 시간이 없습니다.'}</Text>
       </View>
     )}
     ListHeaderComponent={() => (

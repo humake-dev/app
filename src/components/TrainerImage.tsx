@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Lightbox from 'react-native-lightbox-v2';
 import { buildBlobImageUrl } from '../utils/image';
+import RemoteImage from './RemoteImage';
 
 interface TrainerImageProps {
   item: {
@@ -23,12 +24,10 @@ const TrainerImage = ({
   imageStyle, 
   showLightbox = false 
 }: TrainerImageProps) => {
-  const [hasError, setHasError] = useState(false);
-
   // SQLite 데이터는 picture_url, API 응답은 picture.picture_url 형태
   const imageUrl = buildBlobImageUrl('employee', item.branch_id, item);
 
-  if (!imageUrl || hasError) {
+  if (!imageUrl) {
     return (
       <View style={[styles.defaultImageContainer, containerStyle]}>
         <Image
@@ -51,25 +50,17 @@ const TrainerImage = ({
             style: [styles.lightboxImage, imageStyle]
           }}
         >
-          <Image
-            source={{ uri: imageUrl }}
+          <RemoteImage
+            uri={imageUrl}
             style={[{ width: '100%', height: '100%' }, imageStyle]}
             resizeMode={resizeMode}
-            onError={(error) => {
-              console.log('Trainer image error:', error.nativeEvent);
-              setHasError(true);
-            }}
           />
         </Lightbox>
       ) : (
-        <Image
-          source={{ uri: imageUrl }}
+        <RemoteImage
+          uri={imageUrl}
           style={[{ width: '100%', height: '100%' }, imageStyle]}
           resizeMode={resizeMode}
-          onError={(error) => {
-            console.log('Trainer image error:', error.nativeEvent);
-            setHasError(true);
-          }}
         />
       )}
     </TouchableOpacity>

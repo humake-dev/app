@@ -40,6 +40,7 @@ import {
   Gesture,
   GestureDetector,
 } from 'react-native-gesture-handler';
+import RemoteImage from './src/components/RemoteImage';
 import AppText from './src/components/appText';
 import { ADMOB_BANNER_ID, USE_QRCODE } from './Config';
 
@@ -223,10 +224,10 @@ const mainImageGesture = Gesture.Pan()
       <View style={styles.imageContainer}>
 <GestureDetector gesture={mainImageGesture}>
             {branchImageUrl ? (
-              <Image
-                source={{uri: branchImageUrl}}
+              <RemoteImage
+                uri={branchImageUrl}
                 style={styles.mainImage}
-                resizeMode="cover"
+                fallback={require('./assets/main.jpg')}
               />
             ) : (
     <Image
@@ -446,13 +447,7 @@ const renderEnrollInfo = (enrollInfo) => {
 <TouchableOpacity activeOpacity={0.8}>
 {userImageUrl ? (
 <Lightbox activeProps={{ style: styles.fullScreenImage }}>
-<Image
-source={{
-uri: userImageUrl,
-}}
-style={styles.memberImage}
-resizeMode="cover"
-/>
+<RemoteImage uri={userImageUrl} style={styles.memberImage} />
 </Lightbox>
 ) : (
 <Image
@@ -481,8 +476,8 @@ resizeMode="cover"
             style={styles.imageButton}
             onPress={() => navigation.navigate('Trainer')}>
           {trainerImageUrl ?  ( 
-            <Image
-            source={{uri: trainerImageUrl}}
+            <RemoteImage
+            uri={trainerImageUrl}
             style={[styles.imageIcon, { borderRadius: 24 }]}
           />
           ) : (

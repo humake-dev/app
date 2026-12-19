@@ -19,7 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { LineChart } from 'react-native-chart-kit';
 import { useUser } from './src/contexts/UserContext';
-import { useApiQuery } from './src/query/hooks';
+import { useUserWeights } from './src/query/resources';
 
 const UserWeightScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -31,16 +31,9 @@ const UserWeightScreen = ({ navigation }) => {
 
   // 체중 데이터 조회 (기록 후에는 invalidate 로 자동 갱신)
   const height = user?.user_height?.height;
-  const weightUrl =
-    selectedType === 'week'
-      ? '/user_weights?week=1'
-      : selectedType === 'month'
-        ? '/user_weights?month=1'
-        : '/user_weights';
-
-  const weightQuery = useApiQuery(height ? weightUrl : null);
-  const userWeights = weightQuery.data?.user_weight_list ?? [];
-  const loading = weightQuery.isLoading;
+  const { userWeights, loading, offlineNoData } = useUserWeights(selectedType, {
+    enabled: !!height,
+  });
 
   // BMI 계산
   const userBMI = (() => {
@@ -189,7 +182,7 @@ const UserWeightScreen = ({ navigation }) => {
     return (
       <View style={styles.screenContainer}>
         <Text style={styles.noMessagesText}>
-          {t('user_weight.no_items')}
+          {t(offlineNoData ? 'common.offline_no_data' : 'user_weight.no_items')}
         </Text>
 
         <TouchableOpacity

@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useNotices } from './src/query/resources';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 
 const NoticeDetailScreen = () => {
   const { t } = useTranslation();
@@ -30,6 +30,7 @@ const NoticeDetailScreen = () => {
     ? { ...listItem, ...(detailQuery.data.notice ?? detailQuery.data) }
     : listItem ?? null;
   const loading = !!noticeId && !notice && detailQuery.isLoading;
+  const offlineNoData = useOfflineNoData(detailQuery);
 
   if (loading) {
     return (
@@ -47,7 +48,7 @@ const NoticeDetailScreen = () => {
         </Text>
 
         <Text style={styles.errorMessage}>
-          {t('notice.noData')}
+          {t(offlineNoData ? 'common.offline_no_data' : 'notice.noData')}
         </Text>
 
         <TouchableOpacity
@@ -72,7 +73,7 @@ const NoticeDetailScreen = () => {
             </Text>
 
             <Text style={styles.contentText}>
-              {notice.content}
+              {notice.content ?? (offlineNoData ? t('common.offline_no_data') : null)}
             </Text>
           </View>
 

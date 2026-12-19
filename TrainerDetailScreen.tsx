@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import Lightbox from 'react-native-lightbox-v2';
-import { useApiQuery } from './src/query/hooks';
+import { useApiQuery, useOfflineNoData } from './src/query/hooks';
 import { useTrainers } from './src/query/resources';
 import TrainerImage from './src/components/TrainerImage';
 
@@ -27,6 +27,7 @@ const TrainerDetailScreen = () => {
   const trainerQuery = useApiQuery(trainerId ? `/trainers/${trainerId}` : null);
   const trainer = trainerQuery.data ?? listItem ?? null;
   const loading = !trainer && trainerQuery.isLoading;
+  const offlineNoData = useOfflineNoData(trainerQuery);
 
   // 트레이너 ID가 없을 때
   if (!route.params?.id) {
@@ -54,7 +55,7 @@ const TrainerDetailScreen = () => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorTitle}>{t('common.error')}</Text>
-        <Text style={styles.errorMessage}>{t('trainer.noData')}</Text>
+        <Text style={styles.errorMessage}>{t(offlineNoData ? 'common.offline_no_data' : 'trainer.noData')}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.buttonText}>{t('common.backToList')}</Text>
         </TouchableOpacity>

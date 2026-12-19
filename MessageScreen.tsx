@@ -19,6 +19,7 @@ const MessageScreen = ({ navigation }) => {
     messages,
     total,
     loading,
+    offlineNoData,
     refreshing,
     handleDeleteMessage,
     refreshMessages,
@@ -38,7 +39,7 @@ const MessageScreen = ({ navigation }) => {
   if (total === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.noMessagesText}>{t('message.no_items')}</Text>
+        <Text style={styles.noMessagesText}>{t(offlineNoData ? 'common.offline_no_data' : 'message.no_items')}</Text>
       </View>
     );
   }
@@ -85,7 +86,7 @@ const MessageScreen = ({ navigation }) => {
   }
   ListEmptyComponent={
     <Text style={styles.noMessagesText}>
-      {t('message.no_items')}
+      {t(offlineNoData ? 'common.offline_no_data' : 'message.no_items')}
     </Text>
   }
 />

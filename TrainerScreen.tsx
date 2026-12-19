@@ -17,6 +17,7 @@ const TrainerScreen = ({ navigation }) => {
   const {
     trainers,
     loading,
+    offlineNoData,
     refreshing,
     refreshTrainers,
   } = useTrainers();
@@ -60,7 +61,7 @@ const TrainerScreen = ({ navigation }) => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.noTrainersText}>{t('trainer.no_items')}</Text>
+            <Text style={styles.noTrainersText}>{t(offlineNoData ? 'common.offline_no_data' : 'trainer.no_items')}</Text>
           </View>
         }
       />

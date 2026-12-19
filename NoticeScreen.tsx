@@ -17,6 +17,7 @@ const NoticeScreen = ({ navigation }) => {
   const {
     notices,
     loading,
+    offlineNoData,
     refreshing,
     refreshNotices,
   } = useNotices();
@@ -70,7 +71,7 @@ const NoticeScreen = ({ navigation }) => {
         }
         ListEmptyComponent={
           <Text style={styles.noNoticesText}>
-            {t('notice.no_items')}
+            {t(offlineNoData ? 'common.offline_no_data' : 'notice.no_items')}
           </Text>
         }
       />

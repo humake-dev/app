@@ -9,18 +9,15 @@ import {
   Animated
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useApiQuery, useOfflineNoData } from './src/query/hooks';
+import { useCounsels } from './src/query/resources';
 import { hideApiItem } from './src/query/queryClient';
+import { ensureOnline } from './src/utils/offline';
 import { formatDate } from './src/utils/helper';
 
 const CounselScreen = ({ navigation }) => {
   const { t } = useTranslation();
   // 작성/삭제 후에는 invalidate 로 자동 갱신
-  const counselsQuery = useApiQuery('/counsels');
-  const counsels = counselsQuery.data?.counsel_list ?? [];
-  const total = counselsQuery.data?.total ?? 0;
-  const loading = counselsQuery.isLoading;
-  const offlineNoData = useOfflineNoData(counselsQuery);
+  const { counsels, total, loading, offlineNoData } = useCounsels();
 const [highlightId, setHighlightId] = useState(null);
 
 const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -69,6 +66,8 @@ const flatListRef = useRef(null);
 
 
     const showConfirm = (counselId) => {
+    if (!ensureOnline()) return;
+
     Alert.alert(
       '삭제 확인',
       '정말로 삭제하시겠습니까?',

@@ -6,10 +6,10 @@ import {
   Text,
   FlatList,
   StyleSheet,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 
+import RemoteImage from './src/components/RemoteImage';
 import {getDatabase} from './src/database/database';
 import {
   initializeExerciseDatabaseWithSeed,
@@ -199,21 +199,14 @@ const ExerciseScreen = () => {
       onPress={() => setSelectedExercise(item)}
     >
       <View style={styles.exerciseImageContainer}>
-        {item.picture_url ? (
-          <Image
-            source={{
-              uri: `https://humake.blob.core.windows.net/humake/exercise/${item.picture_url}`,
-            }}
-            style={styles.exerciseImage}
-            resizeMode="cover"
-          />
-        ) : (
-          <Image
-            source={require('./assets/photo_none.gif')}
-            style={styles.exerciseImage}
-            resizeMode="cover"
-          />
-        )}
+        <RemoteImage
+          uri={
+            item.picture_url
+              ? `https://humake.blob.core.windows.net/humake/exercise/${item.picture_url}`
+              : null
+          }
+          style={styles.exerciseImage}
+        />
       </View>
 
       <View style={styles.exerciseInfo}>
@@ -251,21 +244,14 @@ const ExerciseScreen = () => {
         </TouchableOpacity>
 
         <View style={styles.exerciseImageContainer}>
-          {selectedExercise.picture_url ? (
-            <Image
-              source={{
-                uri: `https://humake.blob.core.windows.net/humake/exercise/medium_thumb_${selectedExercise.picture_url}`,
-              }}
-              style={styles.exerciseImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <Image
-              source={require('./assets/photo_none.gif')}
-              style={styles.exerciseImage}
-              resizeMode="cover"
-            />
-          )}
+          <RemoteImage
+          uri={
+            selectedExercise.picture_url
+              ? `https://humake.blob.core.windows.net/humake/exercise/medium_thumb_${selectedExercise.picture_url}`
+              : null
+          }
+          style={styles.exerciseImage}
+        />
         </View>
 
         <Text style={styles.itemTextActive}>
